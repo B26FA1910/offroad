@@ -1,10 +1,25 @@
 /* ================= Time of day and weather ================= */
-const TOD={dawn:7.6,day:12.2,gold:15.6,dusk:17.75,night:22.4},WXV={clear:0,snow:.42,storm:1};
-let storm=0,stormTo=0,wxT=70,skyT=0;
-function skyStep(dt,now){if(SET.tod==='flow'){if(mode==='play'&&!paused)SET.hour=(SET.hour+dt*24/1500)%24}else{const g=TOD[SET.tod],d=((g-SET.hour+36)%24)-12;SET.hour=(SET.hour+(now?d:Math.sign(d)*Math.min(Math.abs(d),dt*2.2))+24)%24}
- if(SET.wx==='auto'){wxT-=dt;if(wxT<=0){wxT=80+Math.random()*130;const q=Math.random();stormTo=q<.55?0:q<.85?.25+Math.random()*.3:.85}}else stormTo=WXV[SET.wx];storm=now?stormTo:storm+clamp(stormTo-storm,-dt*.03,dt*.03)*(SET.wx==='auto'?1:8);
+/* the five hours to choose from, on a day whose sun rises at half past six; every season has its own clock */
+const TOD={dawn:7.3,day:12.2,gold:15.9,dusk:18.05,night:22.4},hourOf=k=>clockH(TOD[k]??12.2),TODK=Object.keys(TOD),WXV={clear:0,cloud:.27,snow:.58,storm:1,fog:.10},WXK=['clear','cloud','fog','snow','storm'];
+let storm=0,stormTo=0,fogg=0,fogTo=0,wxT=60,skyT=0,flash=0,boltT=8;
+/* what comes after what, as weather does: clouds gather before the rain, rain grows into a storm and dies away again; mist comes on cold mornings */
+const NEXTW={clear:[['cloud',.70],['fog',.12],['clear',.18]],cloud:[['snow',.46],['clear',.40],['storm',.14]],snow:[['storm',.36],['cloud',.64]],storm:[['snow',.70],['cloud',.30]],fog:[['clear',.65],['cloud',.35]]};
+function nextWx(){const cold=SET.hour<9.5||SET.hour>21,L=NEXTW[SET.wx]||NEXTW.clear,W=L.map(([k,p])=>[k,k==='fog'?p*(cold?3:.12):p]);let q=Math.random()*W.reduce((a,b)=>a+b[1],0);for(const[k,p]of W)if((q-=p)<=0)return k;return W[0][0]}
+/* hours apart, the short way round */
+const hoursTo=(a,b)=>((b-a+36)%24)-12,todNow=()=>{const h=dayH(SET.hour);return h<6.1||h>=19.1?'night':h<8.9?'dawn':h<14.2?'day':h<17.2?'gold':'dusk'};
+const wxNow=()=>fogg>.45?'fog':storm<.13?'clear':storm<.42?'cloud':storm<.80?'snow':'storm';
+/* a guest in a room lives under the sky of the host */
+const guestSky=()=>net.guest()&&net.sky||null;
+function skyStep(dt,now){const g=guestSky(),min=g?(g.td==='flow'?g.cy:0):SET.cyc;
+ if(min){if(!paused&&!now)SET.hour=(SET.hour+dt*24/(min*60))%24;if(now&&!g)SET.hour=hourOf(SET.tod)}
+ else{const d=hoursTo(SET.hour,hourOf(g?g.td:SET.tod));SET.hour=(SET.hour+(now?d:Math.sign(d)*Math.min(Math.abs(d),dt*2.2))+24)%24}
+ if(g){stormTo=g.st;fogTo=g.fo}else{if(SET.wcy&&!paused){wxT-=dt;if(wxT<=0){SET.wx=nextWx();wxT=(SET.wx==='fog'?.8:1)*(SET.wcy===2?34+Math.random()*34:100+Math.random()*110)}}stormTo=WXV[SET.wx];fogTo=SET.wx==='fog'?1:0}
+ {const q=dt*(g||!SET.wcy?.24:SET.wcy===2?.055:.022);storm=now?stormTo:storm+clamp(stormTo-storm,-q,q);fogg=now?fogTo:fogg+clamp(fogTo-fogg,-q,q)}
  {const r=LT?.rain||0,q=U.uWet;q.value=now&&r>.3?r:clamp(q.value+(r>q.value?(r-q.value)*dt*.10:-dt*.010*(1-r)),0,1)}
- skyT-=dt;if(skyT>0&&!now)return;skyT=.1;setLight(skyFor(SET.hour,storm))}
+ /* lightning, far off, with its thunder rolling in behind */
+ if(LT?.rain>.8&&mode==='play'&&!paused){boltT-=dt;if(boltT<0){boltT=9+Math.random()*17;const k=Math.random();flash=calm?.25:.5+.5*k;thunder(1.2-k*.9,.35+.65*k)}}flash=Math.max(0,flash-dt*(flash>.35?3.4:1.1));
+ if(U.uX&&LT)U.uX.value=LT.exp*(1+flash*(LT.night>.5?1.5:.45));
+ skyT-=dt;if(skyT>0&&!now)return;skyT=.1;setLight(skyFor(SET.hour,storm,fogg))}
 
 /* ================= Shadow camera, glare, chase camera ================= */
 function aimSun(x,y,z){const p=sun.target.position.set(x,y,z),t=SHR*2/QL.sh,a=p.dot(sx),b=p.dot(sy);p.addScaledVector(sx,Math.round(a/t)*t-a).addScaledVector(sy,Math.round(b/t)*t-b);sun.position.copy(p).addScaledVector(SUN,170);U.uSh.value.set(p.x,p.z,SHR)}

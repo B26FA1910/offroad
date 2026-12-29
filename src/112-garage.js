@@ -91,6 +91,6 @@ function drawTool(){const E=$('tool'),W=me.W,s=me.sp;E.innerHTML='';const h=el('
  if(W.fuel<s.tank*.12)add('tl_fuel',`20 ${tx('L')}, ${tug(80000)}`,1,()=>still()&&timed('tl_fuel',6,()=>{G0.money=Math.max(0,G0.money-80000);W.fuel=Math.min(s.tank,W.fuel+20)}),!W.cans);
  {const p=PLACES.filter(p=>p.k==='fuel').sort((a,b)=>a.d-b.d)[0],c=Math.round((30000+(p?.d||0)*25)/1000)*1000;if(p)add('tl_tow',`${tx('tl_tows')}, ${tug(c)}`,G0.money>=c||W.eng>95,()=>{G0.money=Math.max(0,G0.money-c);toolTog(false);spawnAt(p.id);store()})}
  if(me.cf.up.tools)add('tl_jack',tx('tl_jacks'),1,()=>still()&&timed('tl_jack',9,()=>{for(const w of me.wh)w.dg=0;me.jacked=1;me.p.y+=.16;me.stuck=0}),me.stuck>1);
- if(me.cf.rf===4)add('sleep',tx('sleeps'),1,()=>still()&&timed('sleep',3,()=>{SET.tod='flow';SET.hour=8;skyStep(0,true);bakeNow()}));
+ if(me.cf.rf===4)add('sleep',tx('sleeps'),1,()=>still()&&timed('sleep',3,()=>{SET.tod='dawn';SET.hour=8;SET.wx='clear';skyStep(0,true);bakeNow()}));
  E.append(g);E.append(btn('no',tx('back'),()=>toolTog(false)))}
 $('qT').onclick=()=>toolTog();$('qW').onclick=()=>{rp.on?unhook():hk?hookSel():hookFind();barShow()};$('wOff').onclick=()=>{unhook();barShow()};{const b=$('wPull'),on=v=>e=>{pad.win=v;b.classList.toggle('on',!!v);if(v)e.preventDefault()};b.onpointerdown=e=>{b.setPointerCapture?.(e.pointerId);on(1)(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=on(0);b.oncontextmenu=e=>e.preventDefault()}

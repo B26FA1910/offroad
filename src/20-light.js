@@ -17,12 +17,15 @@ LIGHT.storm.fog*=1.5;LIGHT.storm.mist[2]=.5;LIGHT.night.sp=1.5;LIGHT.night.sat=.
 const NUMK=['sp','hp','fog','cloud','exp','flakes','wind','sat','night','aurora'],ARRK=['sc','h0','h1','gk','mist','ts','th'];
 function mixL(a,b,t){const o={};for(const k of NUMK)o[k]=lerp(a[k],b[k],t);for(const k of ARRK)o[k]=a[k].map((v,i)=>lerp(v,b[k][i],t));o.sky=a.sky.map((c,i)=>c.map((v,j)=>lerp(v,b.sky[i][j],t)));return o}
 /* the sky for an hour of the day, with s = how much storm is over it. Hours are stretched so that every season's own sunrise and sunset meet the same colours */
-function skyFor(h,s){const q0=SN(),up=q0.up,dn=q0.dn,mid=(up+dn)/2,H1=h<up?h/up*6.5:h<mid?6.5+(h-up)/(mid-up)*6.05:h<dn?12.55+(h-mid)/(dn-mid)*6.05:18.6+(h-dn)/(24-dn)*5.4;
+const dayH=h=>{const{up,dn}=SN(),mid=(up+dn)/2;return h<up?h/up*6.5:h<mid?6.5+(h-up)/(mid-up)*6.05:h<dn?12.55+(h-mid)/(dn-mid)*6.05:18.6+(h-dn)/(24-dn)*5.4},clockH=H=>{const{up,dn}=SN(),mid=(up+dn)/2;return H<6.5?H/6.5*up:H<12.55?up+(H-6.5)/6.05*(mid-up):H<18.6?mid+(H-12.55)/6.05*(dn-mid):dn+(H-18.6)/5.4*(24-dn)};
+function skyFor(h,s,fg=0){const q0=SN(),H1=dayH(h);
  let i=0;while(HOURS[i+1][0]<H1)i++;const a=HOURS[i],b=HOURS[i+1],o=mixL(LIGHT[a[1]],LIGHT[b[1]],sm(a[0],b[0],H1)),f=(H1-6.5)/12.1,day=f>0&&f<1,win=q0.sno;
  if(day){const q=f*Math.PI;o.sv=[Math.cos(q),.075+q0.el*Math.sin(q),.80*Math.sin(q)+.12];o.sp*=sm(0,.05,f)*sm(1,.95,f)}
  else{const g=(((H1-18.6)+24)%24)/11.9,q=Math.PI*(.24+.52*g);o.sv=[Math.cos(q),.52,.75*Math.sin(q)];o.sp=LIGHT.night.sp*sm(0,.08,g)*sm(1,.92,g);o.sc=LIGHT.night.sc}
- if(!win){o.h1=o.h1.map((v,j)=>v*q0.hem[j]);o.exp*=q0.ex;o.aurora*=.25;o.flakes=0;o.fog*=.80;o.sat=lerp(o.sat,.97,.55);o.ts=o.ts.map(v=>lerp(v,1,.5))}
+ if(!win){/* bare earth takes the red of a low sun much more than snow does */{const m=(o.sc[0]+o.sc[1]+o.sc[2])/3;o.sc=o.sc.map(v=>lerp(v,m,.30))}o.h1=o.h1.map((v,j)=>v*q0.hem[j]);o.exp*=q0.ex;o.aurora*=.25;o.flakes=0;o.fog*=.80;o.sat=lerp(o.sat,.97,.55);o.ts=o.ts.map(v=>lerp(v,1,.5))}
  o.day=day;o.rain=0;if(s>0){const w=mixL(LIGHT.storm,LIGHT.storm,0),k=lerp(1,.13,o.night);w.night=o.night;w.aurora=0;w.exp=lerp(w.exp,o.exp,o.night);for(const c of w.sky)for(let j=0;j<3;j++)c[j]*=k*(o.night>.5&&j===2?1.5:1)*(win?1:.74);w.hp*=lerp(1,.5,o.night);w.sp*=lerp(1,.25,o.night)*sm(0,1,o.sp);
   if(!win){w.h1=w.h1.map((v,j)=>v*q0.hem[j]);w.exp*=1.12;w.wind=9;w.sat=.88}
   if(o.night<.5&&o.day){const wm=o.sky[0];for(const c of w.sky)for(let j=0;j<3;j++)c[j]=lerp(c[j],c[j]*wm[j]/Math.max(.3,(wm[0]+wm[1]+wm[2])/3),.6)}
-  const q=mixL(o,w,s);q.sv=o.sv;q.day=o.day;q.rain=q0.rain*sm(.25,.8,s);return q}return o}
+  const q=mixL(o,w,s);q.sv=o.sv;q.day=o.day;q.rain=q0.rain*sm(.30,.62,s);return fogIn(q,fg)}return fogIn(o,fg)}
+/* mist lying on the land: the sun becomes a pale disc and the hills fade out one behind the other */
+function fogIn(o,k){if(k<=0)return o;const w=lerp(1,.16,o.night);o.fog=lerp(o.fog,.0095,k*k);o.mist=[34,o.mist[1],lerp(o.mist[2],.9,k)];o.sp*=1-.72*k;o.hp*=1+.22*k;o.cloud=lerp(o.cloud,.7,k);o.wind=lerp(o.wind,1,k);o.gk=[lerp(o.gk[0],.9,k),o.gk[1]*(1-.7*k)];for(const a of[o.sc,o.h0,o.h1]){const m=(a[0]+a[1]+a[2])/3;for(let j=0;j<3;j++)a[j]=lerp(a[j],m,k*.55)}o.sky.forEach((c,i)=>{const m=(c[0]+c[1]+c[2])/3,t=lerp(o.sky[0].reduce((a,b)=>a+b)/3,m,.25);for(let j=0;j<3;j++)c[j]=lerp(c[j],lerp(t,c[j],.35),k*(i===3?.4:.9))});return o}

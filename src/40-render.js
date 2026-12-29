@@ -237,7 +237,7 @@ function setLight(l){LT=l;SUN.set(...l.sv).normalize();sx.crossVectors(V3Y,SUN).
  const a=lerp(.8,.40,l.night);U.uAmb.value.set(a*lerp(1,l.sky[0][0],.5),a*lerp(1,l.sky[0][1],.5),a*lerp(1,l.sky[0][2],.4));U.uWind.value.set(.8,.6,l.wind);
  {const L=lampK(),hi=L===2,x=hi?[0,.8,.9,.45,1.4][me.cf.lt||0]:0;/* by day the eye hardly sees the beam */beam.intensity=L?(hi?235:150)*(1+x)*(isW()?1:2.3)*(.06+.94*darkK()):0;beam.angle=hi?.50:.66;U.uBm.value.set(5.2,hi?17:9.5,hi?95+x*45:36,hi?1:0)}GU.sat.value=l.sat;GU.ts.value.set(...l.ts);GU.th.value.set(...l.th)}
 /* lamps: 0 off, 1 low beam, 2 high beam. Until the driver touches the switch they come on by themselves in the dark */
-const V3Y=new T.Vector3(0,1,0),darkK=()=>Math.min(1,sm(.2,.65,LT.night)+(LT.flakes>.7||LT.rain>.6?.25:0)+.35*sm(2.6,1.0,LT.sp)),lampK=()=>SET.lamp<0?(darkK()>.3?1:0):SET.lamp,headOn=()=>[0,.72,1][lampK()];
+const V3Y=new T.Vector3(0,1,0),darkK=()=>Math.min(1,sm(.2,.65,LT.night)+(LT.flakes>.7||LT.rain>.6?.25:0)+(LT.fog>.006?.34:0)+.35*sm(2.6,1.0,LT.sp)),lampK=()=>SET.lamp<0?(darkK()>.3?1:0):SET.lamp,headOn=()=>[0,.72,1][lampK()];
 /* sky: two layers of drifting cloud, sun or moon, stars and northern lights at night */
 {const m=new T.Mesh(new T.SphereGeometry(3000,32,20),new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:GL+SKY+`varying vec3 d;uniform float uCl,uNight,uAur;uniform sampler2D uN;
