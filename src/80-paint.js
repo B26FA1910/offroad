@@ -3,7 +3,8 @@
 const RIMS=['wagon','steel','lock','six','mesh','turbo','multi'],TYRES={at:{r:0,w:0},mt:{r:.020,w:.018},claw:{r:.040,w:.026},ice:{r:0,w:-.005},big:{r:.080,w:.045}};
 const PAINTS=['#1d4a37','#c94a12','#a5161b','#1b4fa8','#d9dcdc','#e0a312','#23292f','#5a3391','#66703f','#b79f74','#7d8790','#101316','#1597a5','#6d2a1c','#3e5c74','#8b8f5a'],RIMC=['#b9a577','#c9ced3','#15181c','#8a6a34','#e8ebea','#9c1b1b','#5a5f66','#6b7a3a'];
 /* bolt-on parts by place: which styles there are and what they cost */
-const PARTS={fb:[0,18e4,24e4,22e4,28e4],rb:[0,12e4,22e4,29e4],rf:[0,9e4,14e4,23e4,28e4],lt:[0,8e4,11e4,9e4,2e5],hd:[0,6e4,9e4,3e4],fl:[0,9e4,13e4],sd:[0,19e4,16e4],gl:[0,2e4,2e4,3e4,3e4]},PK=Object.keys(PARTS);
+/* what only changes the looks costs next to nothing; what helps the car has a price */
+const PARTS={fb:[0,9e4,12e4,8e4,1e5],rb:[0,7e4,8e4,9e4],rf:[0,8e3,12e3,18e3,15e4],lt:[0,8e4,9e4,4e4,14e4],hd:[0,5e4,8e3,4e3],fl:[0,6e3,9e3],sd:[0,12e4,9e4],gl:[0,3e3,3e3,4e3,4e3]},PK=Object.keys(PARTS);
 const NEWC=(id='huleg')=>({id,col:PAINTS[0],col2:PAINTS[4],wrap:'none',stk:1,rim:'steel',rimc:RIMC[2],tyre:'mt',kc:'#14171a',lc:'#fff1cf',fb:0,rb:0,rf:0,lt:0,hd:0,fl:0,sd:0,gl:1,up:{}});
 const H3=`float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n3d(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}

@@ -21,12 +21,13 @@ function camera(dt,snap){const c=me,gar=!$('gar').hidden,rest=mode==='menu'||gar
  else if(hood){V.set(c.cf.id==='irves'?-.40:0,c.sp.be+.36-CY,c.sp.co-.12).applyQuaternion(c.q).add(c.p);W.set(Math.sin(lookY)*-20,.9-CY-lookP*14,-.98-Math.cos(lookY)*20).applyQuaternion(c.q).add(c.p);camP.copy(V);camL.copy(W);cam.up.copy(bY).lerp(V3Y,.35).normalize()}
  else{cam.up.set(0,1,0);const pit=clamp(lookP,-.30,1.1),hd=d*Math.cos(pit*.8),hh=h+d*Math.sin(pit*.8);V.set(c.x+Math.sin(a)*hd,c.y+hh,c.z+Math.cos(a)*hd);
   /* ride above the snow, and above any rise between camera and car */
+  /* and stay out of houses, gers and trucks: come closer instead */{let k=1;for(const o of solids){if(o.h<2||V.y>o.y+o.h+.6||Math.hypot(o.x-c.x,o.z-c.z)>o.r+hd+2)continue;const R1=o.r+.55;for(let q=k;q>.3;q-=.07){if(Math.hypot(lerp(c.x,V.x,q)-o.x,lerp(c.z,V.z,q)-o.z)<R1)k=q-.07}}camera.k9=camera.k9===undefined||snap?k:Math.min(k,camera.k9+dt*1.4);if(camera.k9<.999){V.x=lerp(c.x,V.x,camera.k9);V.z=lerp(c.z,V.z,camera.k9);V.y+=(1-camera.k9)*1.3}}
   let g=-1e9;for(let i=0;i<4;i++){const t=i/4,x=lerp(V.x,c.x,t),z=lerp(V.z,c.z,t);g=Math.max(g,(snowY(x,z)+1.0-(c.y+1.4)*t)/(1-t))}V.y=Math.max(V.y,g);
   if(snap||rest)camP.copy(V);else{const k=Math.min(1,dt*9);camP.x=V.x;camP.z=V.z;camP.y+=(V.y-camP.y)*k}const mn=snowY(camP.x,camP.z)+.8;if(camP.y<mn)camP.y=mn;
   const ah=go?4.5*(1-Math.min(1,Math.abs(lookY))):0,sd=!go&&!port?lerp(1.55,2.05,garK):0;W.set(c.x-Math.sin(a)*ah+Math.cos(a)*sd,c.y+ly,c.z-Math.cos(a)*ah-Math.sin(a)*sd);if(snap||!go)camL.copy(W);else{camL.x=W.x;camL.z=W.z;camL.y+=(W.y-camL.y)*Math.min(1,dt*9)}}
  cam.position.copy(camP);if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.35;cam.position.y+=(Math.random()-.5)*shake*.35}cam.lookAt(camL);
  const f=cab?clamp(Math.atan(1.30/cam.aspect)*114.6,56,69):(port?64:52)+(hood?8:0)+(go&&!cab?Math.min(9,sp*.26):0);if(Math.abs(cam.fov-f)>.05||snap){cam.fov=snap?f:cam.fov+(f-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}cam.updateMatrixWorld();
  U.uEye.value.copy(cam.position);const vx=camL.x-cam.position.x,vz=camL.z-cam.position.z,vl=Math.hypot(vx,vz)||1;aimSun(cam.position.x+vx/vl*40,c.y,cam.position.z+vz/vl*40);flare(dt);S.sky.position.copy(cam.position);
- {const y=c.yaw;beam.position.set(c.x-Math.sin(y)*2,c.y+3.6,c.z-Math.cos(y)*2);const tx1=c.x-Math.sin(y)*34,tz1=c.z-Math.cos(y)*34;beam.target.position.set(tx1,lerp(c.y,terr(tx1,tz1),.5)+.4,tz1)}
+ {const y=c.yaw;beam.position.set(c.x-Math.sin(y)*2,c.y+3.6,c.z-Math.cos(y)*2);const D=lampK()===2?48:24,tx1=c.x-Math.sin(y)*D,tz1=c.z-Math.cos(y)*D;beam.target.position.set(tx1,lerp(c.y,terr(tx1,tz1),.5)+(D>30?1.6:.2),tz1);U.uBu.value.copy(bY).lerp(V3Y,.3).normalize().transformDirection(cam.matrixWorldInverse)}
  GU.b.value+=((go?clamp((sp-13)/24,0,1)*.055:0)-GU.b.value)*Math.min(1,dt*6);snowStep(dt);smokeStep(dt)}
 

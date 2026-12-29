@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Snow Offroad // Open World</title>
-<meta name="claude:search" content="3D offroad driving game in Mongolian and English. Start in Ulaanbaatar and drive rough trails to famous places of Mongolia, or pick the Gobi, Khuvsgul taiga, Altai or an open world. Drive from a detailed cabin with hands on the wheel. Ten 4x4s with liveries, bumpers, roof racks, lights, tyres, deep mud, rocks, fallen trees, fords, winch, tyre pressure, fuel, damage, four seasons, friends online. Phones play in landscape. Three.js.">
+<meta name="claude:search" content="3D offroad driving game in Mongolian and English. Start in Ulaanbaatar and drive rough trails to famous places of Mongolia, or pick the Gobi, Khuvsgul taiga, Altai or an open world. Detailed cabin, ignition key, P mode, manual or automatic gears, low and high beam. Ten 4x4s; try parts on before buying. Winch hooks to trees, rocks and posts. Mud, rocks, fords, tyre pressure, fuel, damage, four seasons, friends online. Phones play in landscape. Three.js.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1018">
 <style>
@@ -107,11 +107,13 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 .buy{white-space:nowrap;padding:0 8px;min-width:98px;min-height:44px;border-radius:11px;background:var(--or);color:#160a00;font-weight:800;font-variant-numeric:tabular-nums}.buy:disabled{background:#ffffff29;color:#fff;opacity:.6}
 .pips{display:flex;gap:4px;margin-left:auto}.pips s{width:16px;height:8px;border-radius:3px;background:#ffffff33}.pips s.on{background:var(--or)}
 #psi{display:flex;align-items:center;gap:12px}#psi output{min-width:64px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.oc .gd{color:#8fe6a6}.oc .lk{color:#9fb0c2}.oc[aria-pressed=true] .gd{color:#0f6a32}.oc.try{background:#ff7a1a33;box-shadow:inset 0 0 0 2.5px var(--or)}.oc.try small:nth-child(2){color:#ffc79a}.pips s.try{background:none;box-shadow:inset 0 0 0 2px var(--or)}.eye{flex:none;width:44px;height:44px;border-radius:11px;background:#ffffff24;display:grid;place-items:center}.eye.on{background:#ff7a1a33;box-shadow:inset 0 0 0 2.5px var(--or)}.pips+.eye{margin-left:0}
+#gTry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center;background:#0f1a27;border-radius:14px;padding:7px 7px 7px 12px;box-shadow:inset 0 0 0 2px var(--or)}#gTry p{line-height:1.15}#gTry b{display:block;font-size:14.5px}#gTry small{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gTry .go{min-height:46px;font-size:15.5px;flex:none;padding:0 13px;white-space:nowrap}#gTry .dim{opacity:.5}
 .wear{color:#ff9b8a}#gPick .cta{margin:0}#garOk{min-height:46px}
 </style>
 <div id="gar" class="scr" hidden>
  <header><button class="ib" id="garX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 id="gName"></h2><div id="gMoney"></div></header>
- <div id="gPick"><div class="seg" id="gTabs"></div><div class="gp sc" id="gBody"></div><div class="cta"><button id="garOk" class="go" data-t="done"></button></div></div>
+ <div id="gPick"><div class="seg" id="gTabs"></div><div class="gp sc" id="gBody"></div><div id="gTry" hidden></div><div class="cta"><button id="garOk" class="go" data-t="done"></button></div></div>
 </div>
 <div id="map2" class="scr sheet" hidden>
  <header><button class="ib" id="mapX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 id="mHead" data-t="map"></h2></header>
@@ -151,7 +153,7 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 #rt{position:absolute;right:var(--sr);top:8px;text-align:right}#mon,#clk{display:inline-block;font-size:18px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:26px}#clk{margin-left:12px}
 #obj{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.25}
 #map{position:absolute;left:var(--sl);top:8px;width:84px;height:84px;pointer-events:auto;cursor:pointer;border-radius:50%}
-#dash{position:absolute;left:50%;bottom:8px;width:246px;height:128px;margin-left:-123px}#dash.mini{left:auto;right:var(--sr);bottom:auto;top:62px;margin:0;width:164px;height:44px}
+#dash{position:absolute;left:calc(50% - 30px);transform:translateX(-50%);bottom:8px;width:min(300px,calc(100% - 484px));aspect-ratio:308/128}#dash.mini{left:auto;transform:none;right:var(--sr);bottom:auto;top:60px;width:216px;aspect-ratio:216/72}
 #msg{position:absolute;left:12px;right:12px;top:20%;text-align:center;font-weight:800;font-size:clamp(32px,calc(var(--vh)*10),72px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
 #hint{position:absolute;left:22%;right:22%;top:calc(20% + clamp(40px,calc(var(--vh)*12),88px));text-align:center;font-weight:700;font-size:16.5px;line-height:1.3;text-wrap:balance}
 #wp{position:absolute;left:0;top:0;margin:-34px 0 0 -40px;width:80px;text-align:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}#wp i{display:block;width:16px;height:16px;margin:0 auto 4px;background:var(--or);border:2.5px solid #fff;transform:rotate(45deg);border-radius:3px;box-shadow:0 1px 5px #0007}
@@ -174,25 +176,28 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 #pH{right:var(--sr);bottom:var(--sb);width:80px;height:min(214px,calc(100% - 170px));border-radius:20px}#pH u{position:absolute;left:5px;right:5px;height:46px;bottom:3px;border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;display:grid;place-items:center;font-size:17px;font-variant-numeric:tabular-nums}
 [data-gas=lever] #pN{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 172px)}[data-gas=lever] #pK{right:calc(var(--sr) + 162px);bottom:calc(var(--sb) + 172px)}
 #pz{width:46px;height:46px;border-radius:50%;padding:0;background:#0f1a2759;border:2px solid #ffffff66}#pz,#pV{position:absolute;top:10px;pointer-events:auto;text-shadow:none}#pz{left:calc(var(--sl) + 94px)}#pV{left:calc(var(--sl) + 146px)}
-#pX{left:var(--sl);top:100px}#pO{left:calc(var(--sl) + 54px);top:100px}
-#qk{position:absolute;right:var(--sr);top:64px;display:flex;gap:8px;pointer-events:auto;text-shadow:none}.cab #qk{top:112px}#qk .ib{width:48px;height:48px;border-radius:50%;padding:0}#qW.on{background:var(--or);color:#160a00}
+#pX{left:var(--sl);top:100px}#pO{left:calc(var(--sl) + 52px);top:100px}#pE{left:calc(var(--sl) + 104px);top:100px}#pF{left:calc(var(--sl) + 156px);top:100px}#pE.off{background:#d8342a;border-color:#fff}#pE.ask,#kb_ign.ask{animation:ask 1s infinite}@keyframes ask{50%{box-shadow:0 0 0 7px #ff7a1a88}}.l1{color:#7dff9a!important}.l2{color:#6fb4ff!important}
+#pP{width:58px;height:58px;right:calc(var(--sr) + 196px);bottom:var(--sb);font-size:27px}[data-gbox=man] #pP{width:48px;height:48px;font-size:22px;right:calc(var(--sr) + 201px);bottom:calc(var(--sb) + 132px)}
+#qk{position:absolute;left:calc(var(--sl) + 208px);top:100px;display:flex;gap:6px;pointer-events:auto;text-shadow:none}#qk .ib{width:46px;height:46px;min-width:46px;border-radius:50%;padding:0;background:#0f1a2759;border:2px solid #ffffff66}#qW.on{background:var(--or);color:#160a00}
 /* keyboard: the same pictures with their keys, also clickable */
 #kb{position:absolute;left:var(--sl);bottom:14px;display:grid;grid-template-columns:repeat(4,46px);gap:7px;pointer-events:auto;text-shadow:none}#kb button{position:relative;height:46px;border-radius:12px;background:#0f1a2799;display:grid;place-items:center}#kb button:hover{background:#0f1a27e0}#kb small{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:700;color:#ffd9b8}#kb .on4 small{color:#3a1c00}
 #tool{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:min(440px,60%);max-height:calc(100% - 16px);background:#0f1a27f2;border-radius:18px;padding:10px 14px;pointer-events:auto;text-shadow:none;z-index:3}#tool h3{margin:8px 0 4px;display:flex;justify-content:space-between}#tool h3:first-child{margin-top:0}
 .ch{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}.ch button{min-height:42px;border-radius:10px;background:#ffffff1f;font-weight:700;font-size:13.5px;line-height:1.1}.ch button small{display:block;font-size:12.5px;color:var(--sub);font-weight:500}
 .tr{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.tr button{min-height:46px;border-radius:12px;background:#ffffff24;font-weight:700;padding:4px 8px;line-height:1.15}.tr button:disabled{opacity:.4}.tr button small{display:block;font-weight:500;color:var(--sub);font-size:13px}.tr .hot{background:var(--or);color:#160a00}.tr .hot small{color:#4a2300}
 #wbar{position:absolute;left:50%;transform:translateX(-50%);bottom:144px;width:min(300px,34%);display:flex;gap:8px;align-items:stretch;pointer-events:auto;text-shadow:none;flex-wrap:wrap}.cab #wbar{bottom:12px}#wbar .go{min-height:54px;touch-action:none}#wbar .go svg{width:30px;height:30px}#wbar .go.on{background:#fff}#wTen{flex:1 1 100%;height:8px;border-radius:4px;background:#0f1a27a0;overflow:hidden;position:relative}#wTen::before{content:"";position:absolute;inset:0;width:calc(var(--v,0)*100%);background:linear-gradient(90deg,#7fe0a0,#ffd24a 60%,#ff5a3a)}
-#tags{position:absolute;inset:0;overflow:hidden}#tags span{position:absolute;left:0;top:0;font-weight:700;font-size:14px;white-space:nowrap;padding:1px 7px;border-radius:7px;background:#0f1a2799}
+.tc #hint{left:39%;right:22%}
+#tags{position:absolute;inset:0;overflow:hidden}#hooks{position:absolute;inset:0;overflow:hidden;z-index:1;text-shadow:none}#hooks button{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:auto;background:#0f1a27d9;border:3px solid #fff;display:grid;place-items:center;align-content:center;font-weight:800;font-size:12px;line-height:1;font-variant-numeric:tabular-nums}#hooks button.on{background:var(--or);color:#160a00}#hooks svg{width:28px;height:28px}.hk #hint{top:50px;left:26%;right:28%}
+#tags span{position:absolute;left:0;top:0;font-weight:700;font-size:14px;white-space:nowrap;padding:1px 7px;border-radius:7px;background:#0f1a2799}
 #prog{position:absolute;left:50%;top:44%;width:180px;margin-left:-90px;height:8px;border-radius:4px;background:#0f1a27a0;overflow:hidden}#prog i{display:block;height:100%;background:var(--or);width:0}
 .tc #kb,.fn #pads{display:none}.tc #tcSet~#x{display:none}.fn #pV{display:none}
 /* roomy screens */
-.big #dash:not(.mini){width:338px;height:176px;margin-left:-169px;bottom:16px}.big #dash.mini{width:230px;height:62px;top:66px}.big #map{width:128px;height:128px}.big #pz{left:calc(var(--sl) + 140px)}.big #pV{left:calc(var(--sl) + 194px)}.big #pX,.big #pO{top:146px}.big #mon,.big #clk{font-size:21px}.big #qk{top:70px}.big.cab #qk{top:140px}.big #wbar{bottom:206px}.big.cab #wbar{bottom:20px}.fn #qk{display:none}.big.fn #dash:not(.mini){left:auto;right:var(--sr);margin:0;bottom:14px}
+.big #dash:not(.mini){width:min(404px,calc(100% - 560px));left:50%;bottom:16px}.big #dash.mini{width:276px;top:66px}.big #map{width:128px;height:128px}.big #pz{left:calc(var(--sl) + 140px)}.big #pV{left:calc(var(--sl) + 194px)}.big :is(#pX,#pO,#pE,#pF,#qk){top:146px}.big #mon,.big #clk{font-size:21px}.big #wbar{bottom:206px}.big.cab #wbar{bottom:20px}.fn #qk{display:none}.big.fn #dash:not(.mini){left:auto;right:var(--sr);transform:none;bottom:14px;width:404px}
 .big{--sl:max(22px,env(safe-area-inset-left));--sr:max(22px,env(safe-area-inset-right));--sb:20px}.big #pick{gap:14px}.big .seg button{min-height:46px}.big #pick .go{min-height:58px}.big #job{top:90px}.big #tool{top:90px;max-height:calc(100% - 110px)}.big h2{font-size:28px}.big .mc b{font-size:19px}.big .mc span{font-size:14px}.big .mc{width:200px}
 .nar .tw{grid-template-columns:1fr}.nar .ar{grid-template-columns:repeat(4,1fr)}
 </style>
 <div id="hud" hidden>
  <canvas id="cmp" width="400" height="68"></canvas><div id="rt"><span id="mon"></span><span id="clk"></span><div id="obj"></div></div>
- <canvas id="dash" width="492" height="256"></canvas><div id="tags"></div>
+ <canvas id="dash" width="616" height="256"></canvas><div id="tags"></div><div id="hooks"></div>
  <canvas id="map" width="176" height="176" role="button" data-l="map"></canvas>
  <div id="wp" hidden><i></i><span></span></div><div id="msg" aria-live="polite"></div><div id="hint" aria-live="polite"></div>
  <div id="pads" data-steer="buttons" data-gas="pedals">
@@ -200,11 +205,11 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
   <div id="pW" class="p" data-k="wheel"><svg viewBox="0 0 176 176" fill="none"><circle cx="88" cy="88" r="74" stroke="#10181f" stroke-width="22" opacity=".82"/><circle cx="88" cy="88" r="84" stroke="#ffffff80" stroke-width="2"/><circle cx="88" cy="88" r="63" stroke="#ffffff66" stroke-width="2"/><path d="M26 80l44 4v14l-42 6M150 80l-44 4v14l42 6M80 108l-4 42h24l-4-42" fill="#10181f" opacity=".86"/><circle cx="88" cy="90" r="22" fill="#10181f" stroke="#ffffff80" stroke-width="2"/><path d="M80 5h16v18H80z" fill="#ff7a1a"/></svg></div>
   <div id="pS" class="p" data-k="slide"><svg class="i" viewBox="0 0 24 24" style="position:absolute;left:12px;opacity:.7"><path d="M15 5l-7 7 7 7"/></svg><svg class="i" viewBox="0 0 24 24" style="position:absolute;right:12px;opacity:.7"><path d="M9 5l7 7-7 7"/></svg><u></u></div>
   <div id="pT" class="p"><u></u></div>
-  <button id="pV" class="p r s" data-k="cam" data-l="cam" data-i="cam"></button><button id="pX" class="p r s" data-k="reset" data-l="reset" data-i="flip"></button><button id="pO" class="p r s" data-k="horn" data-l="horn" data-i="horn"></button>
+  <button id="pV" class="p r s" data-k="cam" data-l="cam" data-i="cam"></button><button id="pX" class="p r s" data-k="reset" data-l="reset" data-i="flip"></button><button id="pO" class="p r s" data-k="horn" data-l="horn" data-i="horn"></button><button id="pE" class="p r s" data-k="ign" data-l="ign" data-i="ign"></button><button id="pF" class="p r s" data-k="lamp" data-l="lamp" data-i="lamp0"></button>
   <div id="pB" class="p" role="button" data-k="brk" data-g="R" data-l="brake" data-i="brk"><em></em></div><div id="pG" class="p" role="button" data-k="gas" data-g="R" data-l="gasb" data-i="gas"><em></em></div>
   <div id="pH" class="p" data-k="lev"><em></em><u>0</u></div>
   <div id="pD" class="p r" role="button" data-k="hb" data-g="R" data-l="hbr" data-i="hb"></div><button id="pN" class="p r" data-k="low" data-l="low4" data-i="low"></button>
-  <button id="pK" class="p r" data-k="lock" data-l="lock" data-i="lock"></button><button id="pU" class="p r" data-k="gup" data-l="gup" data-i="up"></button><button id="pJ" class="p r" data-k="gdn" data-l="gdn" data-i="down"></button>
+  <button id="pK" class="p r" data-k="lock" data-l="lock" data-i="lock"></button><button id="pU" class="p r" data-k="gup" data-l="gup" data-i="up"></button><button id="pJ" class="p r" data-k="gdn" data-l="gdn" data-i="down"></button><button id="pP" class="p r" data-k="park" data-l="park"><b>P</b></button>
  </div>
  <button id="pz" class="ib" data-l="pause" data-i="pause"></button>
  <div id="kb"></div>
