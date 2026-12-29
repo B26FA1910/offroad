@@ -11,7 +11,7 @@ float n3d(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
 `;
 /* flags: 0 rubber, plastic, painted steel  1 paint  2 second colour or rim  3 black glass  4 tail lamp  5 lamp  6 bright metal  7 amber  8 powder-coated kit
    vA: how much open sky the spot sees, how sharp the edge is. uGe [axle height, front axle, rear axle, arch radius], uFl [squareness, start of the flare, black or painted], uDn dents [place, depth] */
-KIND.car={decl:'uniform float uS,uBrk,uHd,uCoz,uWr,uLo;uniform vec3 uPnt,uStr,uDirt,uFl,uKit;uniform vec4 uGe;uniform vec2 uSag;uniform sampler2D uDt,uLv;varying vec3 vO,vN;varying float vP,vDn;varying vec2 vA;\n'+H3,
+KIND.car={decl:'uniform float uNight,uS,uBrk,uHd,uCoz,uWr,uLo;uniform vec3 uPnt,uStr,uDirt,uFl,uKit;uniform vec4 uGe;uniform vec2 uSag;uniform sampler2D uDt,uLv;varying vec3 vO,vN;varying float vP,vDn;varying vec2 vA;\n'+H3,
  color:`shade(cameraPosition+vFogD,.8);float is1=step(.5,vP)*step(vP,1.5),is2=step(1.5,vP)*step(vP,2.5),is3=step(2.5,vP)*step(vP,3.5),is4=step(3.5,vP)*step(vP,4.5),is5=step(4.5,vP)*step(vP,5.5),is6=step(5.5,vP)*step(vP,6.5),is7=step(6.5,vP)*step(vP,7.5),is8=step(7.5,vP),gapN=0.,rust=0.;vec3 aN=abs(vN);
  float g1=n3d(vO*vec3(41.,41.,33.)),g2=n3d(vO*vec3(97.,103.,88.)),g3=n3d(vO*5.3+3.);
  diffuseColor.rgb*=mix(vec3(1.),uPnt,is1)*mix(vec3(1.),uStr,is2)*mix(vec3(1.),uKit,is8);is1+=is2;float isP=is1;
@@ -51,7 +51,7 @@ KIND.car={decl:'uniform float uS,uBrk,uHd,uCoz,uWr,uLo;uniform vec3 uPnt,uStr,uD
  else{float k=n3d(vO*5.)*.5+n3d(vO*13.)*.32+n3d(vO*34.)*.18+max(vN.y,0.)*.10+smoothstep(1.35,.70,vO.y)*(.34+.2*max(vN.z,0.))-is3*.10-(is4+is5+is7)*.18,t=1.02-uS*.42;frost=smoothstep(t-.06,t+.05,k)*.96;}
  #endif
  vec3 dc=mix(uDirt*mix(1.25,1.55,g2),uDirt*mix(.62,.95,g1),cake);diffuseColor.rgb=mix(diffuseColor.rgb,dc,frost);}
- specularStrengthK=(is1*.75+is3*.05+is6*.8+is8*.16+.05*(1.-is1)*(1.-is3)*(1.-is6))*(1.-frost)*mix(.25,1.,vA.x);`,
+ specularStrengthK=(is1*.75+is3*.05+is6*.8+is8*.16+.05*(1.-is1)*(1.-is3)*(1.-is6))*(1.-frost)*mix(.25,1.,vA.x)*(1.-.88*uNight);`,
  normal:'{float a=g2-.5;normal=normalize(normal+frost*.32*vec3(a,g1-.5,a*.5)+cake*.42*vec3(n3d(vO*31.)-.5,n3d(vO*31.+9.)-.5,g1-.5)+(is8*.10+rust*.25)*vec3(a,g1-.5,.5-g2)+isP*.030*vec3(g3-.5,n3d(vO*3.1)-.5,n3d(vO*2.7+5.)-.5)+vDn*1.1*vec3(n3d(vO*8.)-.5,n3d(vO*8.+5.)-.5,n3d(vO*8.+11.)-.5)+vec3(0.,gapN*.9,0.));if(is5>.5){vec2 c=vO.xy*52.;normal=normalize(normal+.55*vec3(fract(c.x)-.5,fract(c.y)-.5,0.));}if(is4>.5)normal=normalize(normal+.5*vec3(sin(vO.x*420.),sin(vO.y*420.),0.));}',
  out:`{vec3 V=normalize(vViewPosition),Rv=reflect(-V,normal),Rw=normalize((vec4(Rv,0.)*viewMatrix).xyz);vec3 wp=cameraPosition+vFogD;float fr=pow(1.-max(dot(V,normal),0.),4.);
  float tl=.07+.15*texture2D(uN,vec2(atan(Rw.z,Rw.x)*.55+dot(wp.xz,vec2(.006,.004)),.3)).b;vec3 en=envL(vec3(Rw.x,max(Rw.y,.02),Rw.z)),gd=mix(uS1*uS1*.10,uS1*uS1*.42+gLit*.03,uSno);gd=mix(gd,uDirt*(gLit*.30+uS1*uS1*.55),is6*(1.-uSno)*.8);en=mix(uS1*uS1*.10*vec3(.8,1.,.9),en,smoothstep(tl-.03,tl+.03,Rw.y));en=mix(gd,en,smoothstep(-.05,.02,Rw.y));
@@ -59,7 +59,7 @@ KIND.car={decl:'uniform float uS,uBrk,uHd,uCoz,uWr,uLo;uniform vec3 uPnt,uStr,uD
  float ok=1.-smoothstep(.25,.5,vDn);
  /* a lamp is a reflector behind glass: it mirrors the world until it is lit */
  if(is5>.5){outgoingLight=mix(mix(en*.75+uS1*.05+gLit*.05,diffuseColor.rgb*.3,.22)*(.35+.65*diffuseColor.rgb),outgoingLight,frost)+diffuseColor.rgb*ok*uHd*2.9*(1.-frost*.6);}
- outgoingLight+=diffuseColor.rgb*ok*(is4*(.13+uBrk*3.4)+is7*(.05+uHd*1.6))*(1.-frost*.6);}`};
+ outgoingLight+=diffuseColor.rgb*ok*(is4*(.13+uBrk*3.4)+is7*(.05+uHd*.75))*(1.-frost*.6);}`};
 const carMat=(u,wheelOnly)=>fx(new T.MeshPhongMaterial({vertexColors:true,specular:'#ffffff',shininess:90}),'car',{u,sharp:1,key:wheelOnly?'w3':'b3',vedit:v=>'attribute float aP;attribute vec2 aO;varying float vP,vDn;varying vec2 vA;varying vec3 vO,vN;'+(wheelOnly?'uniform vec2 uSag;':'uniform vec4 uDn[6];')+'\n'+v.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vN=normal;vP=aP;vA=aO;vDn=0.;'+(wheelOnly?'':'for(int i=0;i<6;i++){float w=uDn[i].w;if(w>0.){float q=smoothstep(.62,.06,distance(position,uDn[i].xyz))*w;if(q>0.){vec3 c=normalize(vec3(position.x,(position.y-1.05)*.8,position.z*.42));transformed-=c*q*(.115+.055*sin(position.x*13.+position.y*17.)+.04*sin(position.z*23.+position.y*9.));vDn=max(vDn,q);}}}'))
   /* a tyre low on air flattens where it stands and bulges at the sides */
   .replace('#include <project_vertex>',wheelOnly?'{mat3 R3=mat3(instanceMatrix);vec3 w=R3*transformed;float k=smoothstep(uSag.x*.42,uSag.x,-w.y);float lim=-(uSag.x-uSag.y);if(w.y<lim){float o=lim-w.y;w.y=lim;}w.x*=1.+k*uSag.y*3.2;transformed=transpose(R3)*w;}\n#include <project_vertex>':'#include <project_vertex>'),

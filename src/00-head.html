@@ -108,11 +108,12 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 .pips{display:flex;gap:4px;margin-left:auto}.pips s{width:16px;height:8px;border-radius:3px;background:#ffffff33}.pips s.on{background:var(--or)}
 #psi{display:flex;align-items:center;gap:12px}#psi output{min-width:64px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .oc .gd{color:#8fe6a6}.oc .lk{color:#9fb0c2}.oc[aria-pressed=true] .gd{color:#0f6a32}.oc.try{background:#ff7a1a33;box-shadow:inset 0 0 0 2.5px var(--or)}.oc.try small:nth-child(2){color:#ffc79a}.pips s.try{background:none;box-shadow:inset 0 0 0 2px var(--or)}.eye{flex:none;width:44px;height:44px;border-radius:11px;background:#ffffff24;display:grid;place-items:center}.eye.on{background:#ff7a1a33;box-shadow:inset 0 0 0 2.5px var(--or)}.pips+.eye{margin-left:0}
+.look #gPick{display:none}.look #gar{background:none}#gEye[aria-pressed=true]{background:#fff;color:var(--ink)}
 #gTry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center;background:#0f1a27;border-radius:14px;padding:7px 7px 7px 12px;box-shadow:inset 0 0 0 2px var(--or)}#gTry p{line-height:1.15}#gTry b{display:block;font-size:14.5px}#gTry small{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gTry .go{min-height:46px;font-size:15.5px;flex:none;padding:0 13px;white-space:nowrap}#gTry .dim{opacity:.5}
 .wear{color:#ff9b8a}#gPick .cta{margin:0}#garOk{min-height:46px}
 </style>
 <div id="gar" class="scr" hidden>
- <header><button class="ib" id="garX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 id="gName"></h2><div id="gMoney"></div></header>
+ <header><button class="ib" id="garX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 id="gName"></h2><div id="gMoney"></div><button class="ib" id="gEye" data-l="whole" data-i="eye"></button></header>
  <div id="gPick"><div class="seg" id="gTabs"></div><div class="gp sc" id="gBody"></div><div id="gTry" hidden></div><div class="cta"><button id="garOk" class="go" data-t="done"></button></div></div>
 </div>
 <div id="map2" class="scr sheet" hidden>
