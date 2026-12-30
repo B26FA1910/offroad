@@ -55,7 +55,9 @@ const WATER=(()=>{const g=new T.InstancedBufferGeometry(),b=TILE.geometry,a=new 
    float al=clamp(ab*(1.-fr)+fr,0.,1.);vec3 c=(body*ab*(1.-fr)+sky*fr)/max(al,.02);c+=uSun*gSun*pow(max(dot(Rf,uSD),0.),420.)*1.3;fo*=smoothstep(.30,.62,texture2D(uN,vP.xz*.6-fl*uT*.5).b);c=mix(c,vec3(.60,.63,.64)*li,clamp(fo,0.,1.)*.72);al=max(al,clamp(fo,0.,1.)*.72);al*=smoothstep(-.12,.02,vD);
    gl_FragColor=vec4(tm(c),al);\n#include <fog_fragment>\n}`}));m.frustumCulled=false;m.renderOrder=1;S.add(m);return m})();
 /* ---- the meadow ---- */
-U.uGr={value:new T.Vector3(96,.62,.05)};
+U.uGr={value:new T.Vector3(96,.62,.05)};U.uGb={value:new T.Vector3(96,.17,0)};
+/* a clump of single blades: position = which edge, how far up; aR = root, direction, length */
+const BLADES=(()=>{const g=new T.InstancedBufferGeometry(),p=[],n=[],u=[],q=[],ix=[],r=rng(91);for(let b=0;b<7;b++){const v=r(),R=[r()-.5,r()-.5,r()*6.283,.55+r()*.75],o=p.length/3;for(const[x,y]of[[-1,0],[1,0],[-1,.5],[1,.5],[0,1]]){p.push(x,y,0);n.push(0,1,0);u.push(v,y);q.push(...R)}ix.push(o,o+1,o+2,o+1,o+3,o+2,o+2,o+3,o+4)}for(const[k,a,s]of[['position',p,3],['normal',n,3],['uv',u,2],['aR',q,4]])g.setAttribute(k,new T.Float32BufferAttribute(a,s));g.setIndex(ix);return g})();
 const MEADOW=(()=>{const g=new T.InstancedBufferGeometry(),p=[],nn=[],u=[],ix=[];for(let i=0;i<2;i++){const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(const[x,y]of[[-1,0],[1,0],[1,1],[-1,1]]){p.push(c*x*.5,y,s*x*.5);nn.push(0,1,0);u.push(x*.5+.5,y)}const o=i*4;ix.push(o,o+1,o+2,o,o+2,o+3)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);return g})();
 const FR=new T.Frustum(),BX=new T.Box3(),PM4=new T.Matrix4(),REACH=5.7;
 /* split a tile while the camera is close to it, skip it when it is out of sight */

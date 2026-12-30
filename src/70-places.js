@@ -96,7 +96,7 @@ function meltProps(){for(const[f,k]of MELT){const g=f(),c=g.attributes.color;if(
 
 /* ================= Building the places ================= */
 const smokes=[],solids=[],herds=[],lampsN=[],PG=new T.Group();S.add(PG);
-function genPlaces(){meltProps();PG.traverse(o=>{if(o.isInstancedMesh)o.dispose()});PG.clear();smokes.length=solids.length=herds.length=lampsN.length=keep.length=0;
+function genPlaces(){meltProps();PG.traverse(o=>{if(o.isInstancedMesh)o.dispose()});PG.clear();smokes.length=solids.length=herds.length=lampsN.length=keep.length=0;FOLKS.length=0;for(const n of NPC)dropNpc(n);NPC.length=0;
  const y0=(x,z)=>snowY(x,z),solid=(x,z,r,h=3)=>{solids.push({x,z,r,h,y:y0(x,z)});keep.push([x,z,r+1.5])},lamp=(g,x,y,z,k,s,o)=>{const q=glowSprite(k,s,o);q.position.set(x,y,z);g.add(q);lampsN.push([q,o])};
  for(const p of PLACES){const g=new T.Group();p.g=g;PG.add(g);const r=rng(p.id.length*977+p.id.charCodeAt(0)*31+(MD.seed||SET.seed)),posts=[],fence=[];keep.push([p.x,p.z,p.k==='soum'?52:p.r*.95]);
   /* the direction in which most trails leave: doors look that way */
@@ -133,7 +133,7 @@ function genPlaces(){meltProps();PG.traverse(o=>{if(o.isInstancedMesh)o.dispose(
   if(posts.length)inst(POSTG,propM(),posts,0,g);
   /* a signpost where the trails leave */
   const out=TRAILS.filter(t=>t.a===p.id||t.b===p.id);p.sign=[];if(out.length&&p.k!=='hut'){const[x,z]=at2(p.k==='soum'?44:p.k==='city'?118:p.r0*.72,p.k==='city'?7:4.6),y=y0(x,z)-.1;p.sign=[x,y,z,out.map(t=>[byId(t.a===p.id?t.b:t.a),t.p.length*4])];inst(SIGNW,propM(),[[x,y,z,0]],0,g)}}
- genSigns();genHerds()}
+ for(const p of PLACES)enrich(p,{r:rng(p.id.length*331+p.id.charCodeAt(0)*7+(MD.seed||SET.seed)),at2:(f,s)=>[p.x+Math.sin(p.to)*f+Math.cos(p.to)*s,p.z+Math.cos(p.to)*f-Math.sin(p.to)*s],y0,solid,lamp,to:p.to});genSigns();genHerds();for(const f of FOLKS)NPC.push(newNpc(f))}
 const signG=new T.Group();S.add(signG);
 function genSigns(){signG.clear();const W0=new T.PlaneGeometry(1.7,.42).translate(.85,0,.02),W1=new T.PlaneGeometry(1.7,.42).rotateY(Math.PI).translate(.85,0,-.02);for(const p of PLACES){if(!p.sign?.length)continue;const[x,y,z,l]=p.sign;l.forEach(([q,d],i)=>{for(const w of[W0,W1]){const m=new T.Mesh(w,signBoard(nm(q),(d/1000).toFixed(1)+' '+tx('km')));m.position.set(x,y+2.1-i*.47,z);m.rotation.y=Math.atan2(-(q.z-z),q.x-x);m.castShadow=true;signG.add(m)}})}}
 
@@ -150,4 +150,4 @@ function herdStep(dt,cx,cz,cv,horn,fear){for(const H1 of HERD){let n=0;const ho=
    a.ph+=a.v*dt*(ho?2.6:5.2);const k=Math.min(1,a.v/(ho?4:2)),y=snowY(a.x,a.z)-.05+Math.abs(Math.sin(a.ph))*k*.09;QQ.setFromEuler(EU.set(k>.7?Math.sin(a.ph*2)*.05:0,a.yaw,0,'YXZ'));M4.compose(V.set(a.x,y,a.z),QQ,W.set(a.s,a.s,a.s));H1.m.setMatrixAt(n,M4);H1.m.setColorAt(n,a.c);H1.wk.array[n*2]=a.ph;H1.wk.array[n*2+1]=k*1.3;n++}
   EU.order='XYZ';H1.m.count=n;H1.m.visible=n>0;if(n){H1.m.instanceMatrix.needsUpdate=H1.m.instanceColor.needsUpdate=H1.wk.needsUpdate=true}}}
 /* hide far places, light the lamps at dusk */
-function placeStep(){const e=cam.position;for(const p of PLACES){const d=Math.hypot(p.x-e.x,p.z-e.z);p.g.visible=d<(p.k==='city'?2600:['camp','hut','truck','spring','wood'].includes(p.k)?850:1500)}for(const s of signG.children)s.visible=Math.hypot(s.position.x-e.x,s.position.z-e.z)<140;for(const[q,o]of lampsN){q.material.opacity=o*sm(.15,.6,LT.night);q.visible=LT.night>.15}const m=byId('mast');if(m?.beacon)m.beacon.material.opacity=(.25+.75*LT.night)*(U.uT.value%2<1.1?1:.06)}
+function placeStep(){const e=cam.position;for(const p of PLACES){const d=Math.hypot(p.x-e.x,p.z-e.z);p.g.visible=d<(p.k==='city'?2600:['camp','hut','truck','spring','wood'].includes(p.k)?850:1500);if(p.g2)p.g2.visible=d<(QL===QUAL.low?240:420)}for(const s of signG.children)s.visible=Math.hypot(s.position.x-e.x,s.position.z-e.z)<140;for(const[q,o]of lampsN){q.material.opacity=o*sm(.15,.6,LT.night);q.visible=LT.night>.15}const m=byId('mast');if(m?.beacon)m.beacon.material.opacity=(.25+.75*LT.night)*(U.uT.value%2<1.1?1:.06)}

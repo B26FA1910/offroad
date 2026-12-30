@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Snow Offroad</title>
-<meta name="claude:search" content="Two 3D driving games in one page, in Mongolian and English. Snow Offroad: drive ten detailed 4x4s over mud, rocks and fords to famous places of Mongolia, with ignition, gears, winch, garage, four seasons, a day and night cycle and changing weather. Snow Rally: race on winter tracks against rivals. A switch in each menu opens the other game. Friends can join online rooms. Phones play in landscape. Three.js.">
+<meta name="claude:search" content="Two 3D driving games in one page, in Mongolian and English. Snow Offroad: drive ten 4x4s over deep mud, rocks and fords to famous places of Mongolia, get out and walk, talk to people in deels, winch, upgrade brakes and engine, pick liveries, four seasons, day and night. Rally: race against rivals on snow and ice or on dusty summer, spring and autumn gravel, eight cars, 32 liveries. A switch in each menu opens the other game. Online rooms with friends. Phones play in landscape. Three.js.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1018">
 <style>
 :root{color-scheme:dark}
 html,body{height:100%;margin:0;overflow:hidden;background:#0a1018;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0a1018}
-/* Snow Rally draws to the very edge, so on a phone with a notch its frame stops short of it */
+/* Rally draws to the very edge, so on a phone with a notch its frame stops short of it */
 iframe.in{left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right))}
 #sw{position:fixed;z-index:2;display:flex;gap:3px;padding:3px;border-radius:13px;background:#0f1a27cc}
 #sw[hidden]{display:none}
@@ -21,12 +21,12 @@ iframe.in{left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-l
 </style>
 </head>
 <body>
-<div id="sw" hidden><button type="button" id="toOff" aria-pressed="false">Offroad</button><button type="button" aria-pressed="true">Snow Rally</button></div>
+<div id="sw" hidden><button type="button" id="toOff" aria-pressed="false">Offroad</button><button type="button" aria-pressed="true">Rally</button></div>
 <i id="at"></i>
 <script>
-/* Two games side by side, one running at a time. offroad is Snow Offroad. rally is Snow Rally exactly as it was made: nothing in it is changed, this page only shows it and lays a switch over its menu. */
+/* Two games side by side, one running at a time. offroad is Snow Offroad. rally is Rally, a page of its own; this page only shows it and lays a switch over its menu. */
 {
-const GAMES={offroad:'Snow Offroad',rally:'Snow Rally'},KEY='snow-last-game',sw=document.getElementById('sw'),at=document.getElementById('at');
+const GAMES={offroad:'Snow Offroad',rally:'Rally'},KEY='snow-last-game',sw=document.getElementById('sw'),at=document.getElementById('at');
 let frame=null,now='',share=null,shareS=null;const texts={};
 /* the page inside, when the browser lets us look */
 const inner=()=>{try{const w=frame.contentWindow;return w.document&&w.location.href!=='about:blank'?w:null}catch(e){return null}};
@@ -44,7 +44,7 @@ window.playGame=k=>{if(!GAMES[k]||k===now)return;now=k;sw.hidden=true;
 /* rooms and sharing belong to this page; the games inside may use them */
 function look(){const w=inner();if(w&&window.claude&&!w.claude)try{w.claude=window.claude}catch(e){}
  if(now!=='rally')return;
- /* the switch stands under the title of Snow Rally's own menu and is gone while driving */
+ /* the switch stands under the title of Rally's own menu and is gone while driving */
  if(!w){sw.hidden=false;sw.style.left='12px';sw.style.top='56px';return}
  const m=w.document.getElementById('menu'),h=m&&m.querySelector('h1');if(!h||m.hidden){sw.hidden=true;return}
  const r=document.createRange?w.document.createRange():null;let b=h.getBoundingClientRect();if(!b.height){sw.hidden=true;return}sw.hidden=false;const o=frame.getBoundingClientRect();sw.style.left=o.left+b.left-3+'px';sw.style.top=o.top+b.top+Math.max(34,b.height)+6+'px'}

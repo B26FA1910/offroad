@@ -152,7 +152,7 @@ function cabinOf(id){if(CABS.has(id))return CABS.get(id);const{s,G,m:M}=shellOf(
 
 /* ---- the assembled cabin: one for the driver only ---- */
 let ck=null;
-const ckOn=()=>mode==='play'&&SET.cam===1&&!!me.m&&$('gar').hidden;
+const ckOn=()=>mode==='play'&&!FT.on&&SET.cam===1&&!!me.m&&$('gar').hidden;
 function ckMake(){const g=new T.Group(),E=new T.BufferGeometry(),add=(geo,mat,ro0=0)=>{const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=ro0;m.matrixAutoUpdate=false;g.add(m);return m};g.matrixAutoUpdate=false;
  const dc=document.createElement('canvas');dc.width=768;dc.height=256;const nc=document.createElement('canvas');nc.width=384;nc.height=200;const tex=c=>{const t=new T.CanvasTexture(c);t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t},plane=(w,h)=>{const q=new T.PlaneGeometry(w,h),n=q.attributes.position.count;q.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(n*3),3));q.setAttribute('aP',new T.Float32BufferAttribute(new Float32Array(n).fill(3),1));q.setAttribute('aO',new T.Float32BufferAttribute(new Float32Array(n*2).fill(1),2));return q};
  const lev=()=>{const s=new Skin(),m=new Mesher(),r=new Mesher();/* gaiter with its folds, lever, ball with the gate engraved */m.geo(new T.LatheGeometry([[.052,0],[.050,.012],[.040,.020],[.043,.032],[.031,.042],[.034,.054],[.022,.066],[.024,.076],[.011,.088]].map(([a,b])=>new T.Vector2(a,b)),22),'#17181a');s.mesh(m,6);const k=new Mesher();k.geo(new T.CylinderGeometry(.0065,.0085,.17,10).translate(0,.13,0),'#b9bdc1');s.mesh(k,2);r.geo(new T.SphereGeometry(.027,22,16).scale(1,1.12,1).translate(0,.232,0),'#141516');s.mesh(r,6);const q=new Mesher();q.geo(new T.CylinderGeometry(.0085,.0095,.002,18).translate(0,.2620,0),'#8d9195');s.mesh(q,2);return s.geoA()};

@@ -1,9 +1,9 @@
 /* ================= Light: the skies of Snow Rally, blended through one long day ================= */
 /* light: sun [colour,power], hemi [sky,ground,power], sky [horizon,middle,zenith,glow], gk [wide glow,tight glow] */
 const LIGHT={
- gold:{sv:[.66,.30,-.60],sun:['#ffc39c',5.2],hemi:['#a6b6d4','#a5a3a8',1.5],sky:[[.84,.81,.78],[.66,.71,.77],[.36,.47,.61],[1,.86,.70]],gk:[.6,.6],fog:.0027,mist:[8,.05,.0],cloud:.5,exp:1.36,flakes:.35,wind:3,sat:.9,ts:[.95,.985,1.05],th:[1.025,1,.965]},
- noon:{sv:[.42,.50,-.72],sun:['#fff0d8',4.9],hemi:['#b2c6e0','#bcc4cc',1.62],sky:[[.815,.855,.885],[.60,.72,.835],[.245,.40,.60],[1,.97,.90]],gk:[.5,.7],fog:.00115,mist:[2,.2,.0],cloud:.32,exp:1.08,flakes:.12,wind:5,sat:1.04,ts:[.95,.99,1.05],th:[1.01,1,.985]},
- peak:{sv:[-.58,.42,-.66],sun:['#ffe9cc',5.3],hemi:['#b0c0da','#b3bac8',1.5],sky:[[.74,.81,.88],[.47,.63,.81],[.15,.29,.51],[1,.95,.85]],gk:[.5,.7],fog:.0017,mist:[20,.06,.35],cloud:.4,exp:1.2,flakes:.2,wind:7,sat:.88,ts:[.95,.985,1.05],th:[1.02,1,.97]},
+ gold:{sv:[.66,.30,-.60],sun:['#ffc39c',5.2],hemi:['#a6b6d4','#a5a3a8',1.5],sky:[[.84,.81,.78],[.66,.715,.79],[.33,.46,.64],[1,.86,.70]],gk:[.6,.6],fog:.0027,mist:[8,.05,.0],cloud:.5,exp:1.36,flakes:.35,wind:3,sat:.9,ts:[.95,.985,1.05],th:[1.025,1,.965]},
+ noon:{sv:[.42,.50,-.72],sun:['#fff0d8',4.9],hemi:['#93bdf0','#b7c6da',1.45],sky:[[.80,.88,.94],[.52,.73,.92],[.13,.36,.70],[1,.97,.90]],gk:[.5,.7],fog:.00115,mist:[2,.2,.0],cloud:.32,exp:1.08,flakes:.12,wind:5,sat:1.04,ts:[.95,.99,1.05],th:[1.01,1,.985]},
+ peak:{sv:[-.58,.42,-.66],sun:['#ffe9cc',5.3],hemi:['#9fb8dc','#b3bac8',1.4],sky:[[.72,.82,.92],[.40,.62,.87],[.08,.24,.55],[1,.95,.85]],gk:[.5,.7],fog:.0017,mist:[20,.06,.35],cloud:.4,exp:1.2,flakes:.2,wind:7,sat:.88,ts:[.95,.985,1.05],th:[1.02,1,.97]},
  night:{sv:[-.38,.46,-.76],sun:['#a9c2f2',1.15],hemi:['#5673ab','#34436a',1.3],sky:[[.105,.15,.255],[.055,.09,.19],[.012,.022,.075],[.42,.52,.72]],gk:[.35,.4],fog:.0036,mist:[8,.05,.25],cloud:.3,exp:1.42,flakes:.5,wind:2,sat:1.02,ts:[.92,.98,1.08],th:[1.03,1,.95],night:1,aurora:1},
  storm:{sv:[.5,.42,-.72],sun:['#fff2e2',1.5],hemi:['#c9d0da','#a9a6a4',2.15],sky:[[.80,.795,.79],[.77,.775,.785],[.66,.68,.71],[.90,.87,.82]],gk:[.4,.2],fog:.0072,mist:[0,.02,1.2],cloud:.9,exp:1.02,flakes:1,wind:21,sat:.78,ts:[.98,.99,1.02],th:[1.01,1,.98]},
  dawn:{sv:[.80,.21,-.46],sun:['#ff9c72',6.2],hemi:['#a3a8d0','#b09ca6',1.42],sky:[[.95,.74,.69],[.74,.64,.76],[.29,.35,.60],[1,.70,.48]],gk:[.75,.8],fog:.0021,mist:[10,.045,1.1],cloud:.6,exp:1.26,flakes:.2,wind:3,sat:.86,ts:[.96,.97,1.06],th:[1.04,1,.96]},
@@ -11,8 +11,7 @@ const LIGHT={
 const HOURS=[[0,'night'],[5.7,'night'],[6.9,'dawn'],[8.2,'dawn'],[9.8,'gold'],[11.4,'noon'],[13.4,'noon'],[15,'gold'],[16.7,'gold'],[17.6,'dusk'],[18.3,'dusk'],[19.5,'night'],[24,'night']];
 const hexC=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 for(const k in LIGHT){const l=LIGHT[k];l.sc=hexC(l.sun[0]);l.h0=hexC(l.hemi[0]);l.h1=hexC(l.hemi[1]);l.sp=l.sun[1];l.hp=l.hemi[2];l.night=l.night||0;l.aurora=l.aurora||0;l.fog*=.33;l.mist=[34,l.mist[1]*.6,l.mist[2]*.28]}
-for(const[k,e]of[['gold',1.27],['noon',.98],['dawn',1.14],['dusk',1.22]])LIGHT[k].exp=e; /* wide open snow is brighter than a forest road */
-LIGHT.gold.sc=hexC('#ffd3b2');
+for(const[k,e]of[['gold',1.27],['noon',1.0],['dawn',1.16],['dusk',1.24]])LIGHT[k].exp=e; /* wide open snow is brighter than a forest road */
 LIGHT.storm.fog*=1.5;LIGHT.storm.mist[2]=.5;LIGHT.night.sp=1.5;LIGHT.night.sat=.80;
 const NUMK=['sp','hp','fog','cloud','exp','flakes','wind','sat','night','aurora'],ARRK=['sc','h0','h1','gk','mist','ts','th'];
 function mixL(a,b,t){const o={};for(const k of NUMK)o[k]=lerp(a[k],b[k],t);for(const k of ARRK)o[k]=a[k].map((v,i)=>lerp(v,b[k][i],t));o.sky=a.sky.map((c,i)=>c.map((v,j)=>lerp(v,b.sky[i][j],t)));return o}
