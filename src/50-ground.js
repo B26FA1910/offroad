@@ -61,11 +61,12 @@ const BLADES=(()=>{const g=new T.InstancedBufferGeometry(),p=[],n=[],u=[],q=[],i
 const MEADOW=(()=>{const g=new T.InstancedBufferGeometry(),p=[],nn=[],u=[],ix=[];for(let i=0;i<2;i++){const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(const[x,y]of[[-1,0],[1,0],[1,1],[-1,1]]){p.push(c*x*.5,y,s*x*.5);nn.push(0,1,0);u.push(x*.5+.5,y)}const o=i*4;ix.push(o,o+1,o+2,o,o+2,o+3)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);return g})();
 const FR=new T.Frustum(),BX=new T.Box3(),PM4=new T.Matrix4(),REACH=5.7;
 /* split a tile while the camera is close to it, skip it when it is out of sight */
-function tiles(){const water=!isW(),wa=WATER.geometry.attributes.aN,w0=wa.array;let nw=0;const a=TILE.geometry.attributes.aN,o=a.array,ex=U.uEye.value.x,ez=U.uEye.value.z,b0=QL.b0;let n=0;FR.setFromProjectionMatrix(PM4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+const TNEAR=[];function tiles(){const water=!isW(),wa=WATER.geometry.attributes.aN,w0=wa.array;let nw=0;const a=TILE.geometry.attributes.aN,o=a.array,Q=TNEAR,ex=U.uEye.value.x,ez=U.uEye.value.z,b0=QL.b0;let n=0;FR.setFromProjectionMatrix(PM4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
  const rec=(x,z,s,lo,hi,wt)=>{const l=Math.log2(s/64);if(l>=0){const q=LOH[l],m=LON>>l,k=(Math.round((z+HALF)/s)*m+Math.round((x+HALF)/s))*3;lo=q[k];hi=q[k+1];wt=q[k+2]}
   BX.min.set(x,lo,z);BX.max.set(x+s,hi,z+s);if(!FR.intersectsBox(BX))return;const dx=Math.max(x-ex,0,ex-x-s),dz=Math.max(z-ez,0,ez-z-s),h=s/2;
-  if(s>b0&&dx*dx+dz*dz<(h*REACH)**2){rec(x,z,h,lo,hi,wt);rec(x+h,z,h,lo,hi,wt);rec(x,z+h,h,lo,hi,wt);rec(x+h,z+h,h,lo,hi,wt);return}if(n<TMAX){o[n*4]=x;o[n*4+1]=z;o[n*4+2]=s;o[n*4+3]=s*REACH;n++;if(wt&&water){const k=nw*4;w0[k]=x;w0[k+1]=z;w0[k+2]=s;w0[k+3]=s*REACH;nw++}}};
+  if(s>b0&&dx*dx+dz*dz<(h*REACH)**2){rec(x,z,h,lo,hi,wt);rec(x+h,z,h,lo,hi,wt);rec(x,z+h,h,lo,hi,wt);rec(x+h,z+h,h,lo,hi,wt);return}if(n<TMAX){const q=Q[n]||(Q[n]=[0,0,0,0]);q[0]=dx*dx+dz*dz;q[1]=x;q[2]=z;q[3]=s;n++;if(wt&&water){const k=nw*4;w0[k]=x;w0[k+1]=z;w0[k+2]=s;w0[k+3]=s*REACH;nw++}}};
  for(let z=0;z<8;z++)for(let x=0;x<8;x++)rec(x*1024-HALF,z*1024-HALF,1024,0,0,0);
+ /* the nearest first, so that what stands behind a hill is never painted */Q.length=n;Q.sort((a,b)=>a[0]-b[0]);for(let i=0;i<n;i++){const q=Q[i];o[i*4]=q[1];o[i*4+1]=q[2];o[i*4+2]=q[3];o[i*4+3]=q[3]*REACH}
  WATER.visible=nw>0;WATER.geometry.instanceCount=nw;if(nw){wa.clearUpdateRanges();wa.addUpdateRange(0,nw*4);wa.needsUpdate=true}TILE.geometry.instanceCount=n;a.clearUpdateRanges();a.addUpdateRange(0,n*4);a.needsUpdate=true}
 /* mountains beyond the edge of the map */
 let RING=null;function genRing(){if(RING){S.remove(RING);RING.geometry.dispose()}const p=[],c=[],ix=[],A=180,B=11,snow=new T.Color('#e8edf4'),rock=new T.Color('#5d646e'),s0=SN(),green=new T.Color().setRGB(...(isW()?[1,1,1]:s0.gA.map((v,i)=>(v*.45+s0.gB[i]*.55)*.9)));
@@ -85,14 +86,14 @@ function*sweep(v){const X=v.x,Z=v.z,xm=Math.abs(X)>=Math.abs(Z),d=Math.sign(xm?X
  for(let n=1;n<LG;n++){const i=d>0?LG-1-n:n,pi=i+d;for(let j=0;j<LG;j++){const q=clamp(j+ra,0,LG-1.001),a=Math.floor(q),f=q-a,P=xm?a*LG+pi:pi*LG+a,B=xm?P+LG:P+1,h=HL[P]+(HL[B]-HL[P])*f,s=hs[P]+(hs[B]-hs[P])*f,k=xm?j*LG+i:i*LG+j;hs[k]=Math.max(h,s)-drop;A[k*2]=half(hs[k]);A[k*2+1]=LAO[k]}if(n%6===0)yield}
  to.needsUpdate=true}
 function bakeNow(){BSUN.copy(SUN);for(let q=0;q<2;q++){bakeI=q;for(const _ of sweep(SUN));}bake=null;bakeK=1;U.uLK.value=0;bakeI=0}
-function bakeStep(dt){if(bake){const t=performance.now();while(performance.now()-t<1.6)if(bake.next().done){bake=null;bakeK=0;break}return}
+function bakeStep(dt){if(bake){const t=performance.now();while(performance.now()-t<1)if(bake.next().done){bake=null;bakeK=0;break}return}
  if(bakeK<1){bakeK=Math.min(1,bakeK+dt/2.5);U.uLK.value=bakeI?1-bakeK:bakeK;if(bakeK>=1)bakeI^=1;return}
- if(BSUN.dot(SUN)<.9994){BSUN.copy(SUN);bake=sweep(BSUN.clone())}}
+ if(BSUN.dot(SUN)<(QL.mk>6?.9985:.9994)){BSUN.copy(SUN);bake=sweep(BSUN.clone())}}
 
 /* ================= Tracks: the snow remembers every wheel ================= */
 /* Two maps wrap around the world like wallpaper, 4 x 4 slots each; a slot is repainted when another piece of land moves into it: first the trails, then every wheel mark ever left there. */
 const FMAP=[{s:32,k:'uF0'},{s:128,k:'uF1'}],TRK=new Map(),TKEY=(x,z)=>x*4096+z;
-for(const f of FMAP){f.n=QL===QUAL.low?1024:2048;f.rt=new T.WebGLRenderTarget(f.n,f.n,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});const t=f.rt.texture;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;f.rt.scissorTest=true;f.slot=Array(16).fill('');U[f.k].value=t;f.mip=0}
+for(const f of FMAP){f.n=QL.lq||f.s>64&&QL.mk>6?1024:2048;f.rt=new T.WebGLRenderTarget(f.n,f.n,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});const t=f.rt.texture;t.wrapS=t.wrapT=T.RepeatWrapping;sharp1(t);f.rt.scissorTest=true;f.slot=Array(16).fill('');U[f.k].value=t;f.mip=0}
 /* trail surface as relief: rg slope across and along, b how much snow is left, a where the trail is */
 function trailTex(){const w=256,h=1024,W0=8,z=new Float32Array(w*h),o=new Uint8Array(w*h*4),r=rng(9),U1=w/W0,ruts=[[-1.02,.062,.10],[-.66,.040,.18],[.74,.058,.12],[1.10,.040,.12]];
  for(let y=0;y<h;y++){const wv=Math.sin(y/h*Math.PI*2),dv=ruts.map((q,i)=>.62+.9*smp(i*37+5,y*.0625+i*50)+.35*smp(i*11,y*.125));for(let x=0;x<w;x++){const l=(x+.5)/U1-4,f1=smp(x*2,y),f2=smp(x+31,y*.5),f3=smp(x*.25,y*.125+50);let v=.0045*f1+.012*f2+.018*f3;
@@ -101,7 +102,7 @@ function trailTex(){const w=256,h=1024,W0=8,z=new Float32Array(w*h),o=new Uint8A
  for(let i=0;i<1300;i++){const q=ruts[r()*4|0],l=q[0]+(r()<.5?-1:1)*(.24+r()*.3),R0=1+Math.pow(r(),2.2)*3,ht=R0*(.005+r()*.004),X=(l+4)*U1,Y=r()*h|0,b=z[Y*w+clamp(X|0,0,w-1)];for(let j=-Math.ceil(R0);j<=R0;j++)for(let k=-Math.ceil(R0);k<=R0;k++){const d=(k*k+j*j*.7)/(R0*R0),x=(X|0)+k,y=(Y+j+h)%h;if(d<1&&x>=0&&x<w)z[y*w+x]=Math.max(z[y*w+x],b+ht*Math.sqrt(1-d))}}
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x,l=Math.abs((x+.5)/U1-4),dx=(z[y*w+Math.min(w-1,x+1)]-z[y*w+Math.max(0,x-1)])*U1/2,dy=(z[((y+1)%h)*w+x]-z[((y-1+h)%h)*w+x])*h/48,n=smp(x*.5+7,y*.5+90);
   o[k*4]=clamp(128+dx*127/1.6,0,255);o[k*4+1]=clamp(128+dy*127/1.6,0,255);o[k*4+2]=clamp(sm(-.046,.016,z[k]+n*.030+.014*smp(x*3+20,y*1.5))*lerp(.66,.92,sm(1.6,3.2,l))+.10,0,1)*255;o[k*4+3]=sm(3.9,2.7,l+.6*smp(x*.25+3,y*.0625)+.25*n)*250}
- const t=new T.DataTexture(o,w,h);t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
+ const t=new T.DataTexture(o,w,h);t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;sharp1(t);t.needsUpdate=true;return t}
 const FS=new T.Scene(),FU={uO:v3(),tT:{value:null}},FV='uniform vec3 uO;vec4 put(vec2 p){return vec4((p-uO.xy)/uO.z*2.-1.,0.,1.);}\n',fmat=o=>new T.ShaderMaterial({uniforms:FU,depthTest:false,depthWrite:false,transparent:true,side:T.DoubleSide,...o});
 const FCLEAR=new T.Mesh(new T.PlaneGeometry(2,2),fmat({blending:T.NoBlending,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(.5,.5,1.,0.);}'}));
 const TRAILM=fmat({vertexShader:FV+'attribute vec2 aT;varying vec2 u,t;void main(){u=uv;t=aT;gl_Position=put(position.xz);}',fragmentShader:'uniform sampler2D tT;varying vec2 u,t;void main(){vec4 q=texture2D(tT,u);vec2 s=q.rg-.5,d=normalize(t);gl_FragColor=vec4(.5+vec2(-d.y,d.x)*s.x+d*s.y,q.b,q.a);}'});
@@ -127,7 +128,7 @@ function trackMaps(x,z){R.autoClear=false;let any=false;mipN++;
   need.sort((a,b)=>a[0]-b[0]);if(f.first){left=16;f.first=0}for(const[,X,Z,i,k]of need.slice(0,left)){f.slot[i]=k;fpaint(f,X,Z,[FCLEAR,TRAILG]);const r=f.s/32,L=[];for(let b=-1;b<=r;b++)for(let a=-1;a<=r;a++){const l=TRK.get(TKEY(X*r+a,Z*r+b));if(l)L.push(l)}
    for(const l of L)for(let o=0;o<l.length/8;o+=SMAX){fill(l,o,Math.min(SMAX,l.length/8-o));fpaint(f,X,Z,[STAMPS])}any=true}
   if(newMarks.length){const n=newMarks.length/8;fill(newMarks,0,n);const hit=new Set;for(let i=0;i<n;i++)for(const e of[-1,1])for(const g of[-1,1])hit.add(Math.floor((newMarks[i*8]+e)/f.s)+','+Math.floor((newMarks[i*8+1]+g)/f.s));for(const h of hit){const[X,Z]=h.split(',').map(Number);if(f.slot[((Z%4)+4)%4*4+((X%4)+4)%4]===h)fpaint(f,X,Z,[STAMPS])}f.dirty=1}
-  if(any||f.dirty&&(mipN+(f.s>>5))%6===0){f.dirty=0;f.rt.texture.generateMipmaps=true;FS.children.length=0;f.rt.viewport.set(0,0,1,1);R.setRenderTarget(f.rt);R.render(FS,PC)}}
+  if(any||f.dirty&&(mipN+(f.s>>5))%(QL.mk||6)===0){f.dirty=0;f.rt.texture.generateMipmaps=true;FS.children.length=0;f.rt.viewport.set(0,0,1,1);R.setRenderTarget(f.rt);R.render(FS,PC)}}
  newMarks=[];U.uFC.value.set(x,0,z);R.autoClear=true;R.setRenderTarget(null)}
 FMAP[0].first=FMAP[1].first=1;
 

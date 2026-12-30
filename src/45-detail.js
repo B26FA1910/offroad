@@ -1,9 +1,9 @@
 /* ================= Ground seen from close by: turf from above, beaten earth, gravel and split rock. Each is drawn once, stroke by stroke, and laid out like tiles ================= */
 /* red = light, green = height, blue = a second colour (straw, pebble, lichen). In the texture: rg slope, b light, a the second colour */
-const DTN=QL===QUAL.low?512:1024;
+const DTN=QL.lq?512:1024;
 function matTex(paint,k,grain){const n=DTN,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true}),r=rng(k*7+3);paint(g,n,r);const s=g.getImageData(0,0,n,n).data,d=new Uint8Array(n*n*4),m=n-1,kk=k*n/1024;let q=1234567;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const o=(y*n+x)*4;q=q*1664525+1013904223|0;const e=((q>>>16)/65536-.5)*grain,l=s[((y*n)+((x-1)&m))*4+1],p=s[((y*n)+((x+1)&m))*4+1],u=s[(((y-1)&m)*n+x)*4+1],v=s[(((y+1)&m)*n+x)*4+1];d[o]=clamp(128+(p-l)*kk+e*.5,0,255);d[o+1]=clamp(128+(v-u)*kk-e*.4,0,255);d[o+2]=clamp(s[o]+e,0,255);d[o+3]=s[o+2]}
- const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
+ const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;sharp1(t);t.needsUpdate=true;return t}
 /* anything that crosses an edge comes back in on the other side */
 const wrapD=(g,n,x,y,e,f)=>{for(const a of x<e?[0,n]:x>n-e?[0,-n]:[0])for(const b of y<e?[0,n]:y>n-e?[0,-n]:[0]){g.setTransform(1,0,0,1,x+a,y+b);f()}g.setTransform(1,0,0,1,0,0)};
 /* low clouds of light and dark that also close at the edges */
@@ -21,7 +21,7 @@ const paintTurf=(g,n,r)=>{base(g,n,44,40,110,26,18,1);const u=n/1024;specks(g,n,
 const F32n=()=>new Float32Array(DTN*DTN),blurW=(A,r)=>{const n=DTN,m=n-1,t=F32n(),o=F32n(),k=1/(2*r+1);for(let y=0;y<n;y++){let s=0;for(let i=-r;i<=r;i++)s+=A[y*n+(i&m)];for(let x=0;x<n;x++){t[y*n+x]=s*k;s+=A[y*n+((x+r+1)&m)]-A[y*n+((x-r)&m)]}}for(let x=0;x<n;x++){let s=0;for(let i=-r;i<=r;i++)s+=t[(i&m)*n+x];for(let y=0;y<n;y++){o[y*n+x]=s*k;s+=t[((y+r+1)&m)*n+x]-t[((y-r)&m)*n+x]}}return o};
 /* H height in texels, L light 0..1, B second channel 0..1; ks slope, kc how dark the hollows are */
 function relief(H,L,B,ks,kc,r=5){const n=DTN,m=n-1,d=new Uint8Array(n*n*4),b1=blurW(H,Math.max(1,r*n/1024|0)),b2=blurW(H,Math.max(2,r*4*n/1024|0));for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,o=k*4,dx=H[y*n+((x+1)&m)]-H[y*n+((x-1)&m)],dy=H[((y+1)&m)*n+x]-H[((y-1)&m)*n+x],c=clamp((H[k]-b1[k])*kc*1.3+(H[k]-b2[k])*kc*.5,-.55,.30);d[o]=clamp(128+dx*ks*64,0,255);d[o+1]=clamp(128+dy*ks*64,0,255);d[o+2]=clamp((L[k]*(1+c*1.25))*255,0,255);d[o+3]=clamp(B[k]*255,0,255)}
- const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
+ const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;sharp1(t);t.needsUpdate=true;return t}
 /* noise that closes at the edges: f repeats of the baked tile across the picture */
 const nz=(x,y,f,o=0)=>smp((x+o)/DTN*256*f,(y+o*1.7)/DTN*256*f),wht=(()=>{let q=987654321;return()=>{q^=q<<13;q^=q>>>17;q^=q<<5;return(q>>>0)/4294967296}})();
 /* set stones into a relief: rounded, lumpy, each a little tilted, with its own colour and its own grain */

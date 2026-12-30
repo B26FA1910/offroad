@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Snow Offroad</title>
-<meta name="claude:search" content="3D offroad driving game in Mongolian and English. Drive rough trails from Ulaanbaatar to famous places of Mongolia, or pick the Gobi, Khuvsgul, Altai or random land. Get out and walk; people in deels talk, give riddles and jobs. Ten 4x4s with a cabin, ignition, gears, beams, parts and brakes to upgrade, 28 liveries. Winch hooks to trees, rocks and posts. Deep mud with ruts, fords, tyre pressure, fuel, damage, four seasons, friends online. Phones play in landscape. Three.js.">
+<meta name="claude:search" content="3D offroad driving game in Mongolian and English. Drive rough trails from Ulaanbaatar to famous places of Mongolia, or pick the Gobi, Khuvsgul, Altai or random land. Choose your character, get out and walk; people in deels talk and give jobs. Ten 4x4s with a cabin, ignition, gears, beams, parts and brakes to upgrade, 28 liveries. Winch hooks to trees, rocks and posts. Deep mud with ruts, fords, tyre pressure, fuel, a small picture of what broke, graphics levels, four seasons, friends online. Phones play in landscape. Three.js.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1018">
 <style>
@@ -59,14 +59,16 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 #who{position:absolute;left:var(--sl);bottom:var(--sb);width:calc(44% - var(--sl));text-shadow:0 1px 6px #000c}
 #stat{display:flex;gap:3px 16px;flex-wrap:wrap;margin-top:6px;font-variant-numeric:tabular-nums}#stat div{line-height:1.15;white-space:nowrap}#stat b{font-size:17px;font-weight:800}#stat small{font-size:13px;color:var(--sub);margin-left:5px}
 #pick{position:absolute;right:var(--sr);top:0;bottom:0;width:min(calc(54% - var(--sr)),620px);display:flex;flex-direction:column;justify-content:center;gap:9px;padding:10px 0 var(--sb)}
-#maps{margin-inline:-3px}
+#maps{margin-inline:-3px;flex:none}
 .mc{flex:none;width:min(176px,46%);height:clamp(104px,calc(var(--vh)*31),190px);border-radius:14px;position:relative;overflow:hidden;text-align:left;box-shadow:inset 0 0 0 1px #ffffff40}
 .mc canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mc::after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(#0000 34%,#0b1420e6 82%);box-shadow:inset 0 0 0 1px #ffffff40}
 .mc span{position:absolute;left:10px;right:8px;bottom:8px;z-index:1;line-height:1.15;font-size:12.5px;color:#dbe4ee;text-shadow:0 1px 4px #000}.mc b{display:block;font-size:16px;font-weight:800;color:#fff}
 .mc[aria-checked=true]::after{box-shadow:inset 0 0 0 3px var(--or)}
-.tw{display:grid;grid-template-columns:4fr 5fr 5fr;gap:8px}
-.cy{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cy button{display:flex;align-items:center;gap:9px;min-height:44px;padding:3px 12px;border-radius:13px;background:#0f1a27cc;text-align:left}.cy span{display:flex;flex-direction:column;line-height:1.15}.cy b{font-size:14.5px;font-weight:700}.cy small{font-size:13px;color:var(--sub)}.cy [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--or)}.cy [aria-pressed=true] i{color:var(--or)}.cy [aria-pressed=true] small{color:#ffb98a}
+.skr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.skr>button,#mside button{display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 13px;border-radius:13px;background:#0f1a27cc;text-align:left}.skr>button{width:206px}.skr>button span,#mside span{display:flex;flex-direction:column;line-height:1.15}.skr>button b{font-size:13.5px;font-weight:700}#mside{font-size:14.5px;font-weight:700}#mside b{font-weight:700}.skr>button small,#mside small{font-size:13px;font-weight:500;color:var(--sub)}.skr>[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--or)}.skr>[aria-pressed=true] i{color:var(--or)}.skr>[aria-pressed=true] small{color:#ffb98a}
+#mside{position:absolute;left:var(--sl);top:62px;display:flex;gap:8px}#gsw:not([hidden])+#mside{top:114px}.wc{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.wc button{min-height:44px;border-radius:12px;background:#ffffff1f;font-weight:700;font-size:14.5px;line-height:1.1;padding:3px 6px}.wc [aria-pressed=true]{background:#fff;color:var(--ink)}
+#heat{flex:0 1 230px;height:10px;border-radius:5px;background:#ffffff26;overflow:hidden}#heat b{display:block;height:100%;border-radius:5px;transition:width .25s}
+#dmv{position:absolute;left:var(--sl);top:100px;display:flex;gap:9px;align-items:flex-start;pointer-events:auto;text-align:left;text-shadow:inherit}.big #dmv{top:144px}.big #dmc svg{width:44px;height:86px}.big #dmt{font-size:14px}.tc #dmv{top:152px}.big.tc #dmv{top:200px}#dmv[hidden]{display:none}#dmc svg{display:block;width:34px;height:66px;filter:drop-shadow(0 1px 3px #0009)}#dmc path{fill:#0f1a2780;stroke:#ffffffa0;stroke-width:1.3;stroke-linejoin:round}#dmc [data-z=eng]{fill:none;stroke:none}#dmc .d1{fill:#ffd45e;stroke:#ffe9a8}#dmc .d2{fill:#ff9a2e;stroke:#ffd09a}#dmc .d3{fill:#ff4433;stroke:#ffb3a8}#dmc [data-z=eng].d1{fill:#b98200}#dmc [data-z=eng].d2{fill:#c24e00}#dmc [data-z=eng].d3{fill:#a40f05}#dmc .new{animation:dmn .45s 5 alternate}@keyframes dmn{to{fill:#fff}}#dmt{font-size:12.5px;line-height:1.3;font-weight:500}#dmt b{font-weight:700}#dmt .d1{color:#ffe08a}#dmt .d2{color:#ffbd7a}#dmt .d3{color:#ff9a8c}#dmt small{color:var(--sub)}
 #pick .cta{margin-top:0}#pick .go{min-height:52px}.mb .alt{flex-direction:column;gap:2px;font-size:13px;line-height:1.05;padding:4px}.mb .alt svg{width:22px;height:22px}.mb #play{flex:1.9}
 #gsw{position:absolute;left:var(--sl);top:62px;width:min(232px,calc(44% - var(--sl)))}
 </style>
@@ -74,11 +76,13 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 <div id="menu" class="scr">
  <header><h1>SNOW OFFROAD</h1><button id="bLang" class="ib">EN</button><button id="bSet" class="ib" data-l="set" data-i="set"></button></header>
  <div id="gsw" class="seg" hidden><button type="button" aria-pressed="true">Offroad</button><button type="button" aria-pressed="false">Rally</button></div>
+ <div id="mside"><button id="bWho" type="button"><i data-i="who"></i><span data-t="who"></span></button><button id="bGfx" type="button"><i data-i="gfx"></i><span><b data-t="gfx"></b><small></small></span></button></div>
  <div id="who"><h2 id="tName"></h2><p id="tDesc" class="sub"></p><div id="stat"></div></div>
  <div id="pick">
   <div id="maps" class="sx" role="radiogroup" data-l="map"></div>
-  <div class="tw"><div id="oSea" class="seg" role="group" data-l="season"></div><div id="oTod" class="seg" role="group" data-l="tod"></div><div id="oWx" class="seg" role="group" data-l="wx"></div></div>
-  <div class="cy"><button id="bCyc" type="button"><i data-i="cycle"></i><span><b data-t="cyc"></b><small></small></span></button><button id="bWcy" type="button"><i data-i="cycle"></i><span><b data-t="wcy"></b><small></small></span></button></div>
+  <div id="oSea" class="seg" role="group" data-l="season"></div>
+  <div class="skr"><div id="oTod" class="seg" role="group" data-l="tod"></div><button id="bCyc" type="button"><i data-i="cycle"></i><span><b data-t="cyc"></b><small></small></span></button></div>
+  <div class="skr"><div id="oWx" class="seg" role="group" data-l="wx"></div><button id="bWcy" type="button"><i data-i="cycle"></i><span><b data-t="wcy"></b><small></small></span></button></div>
   <div class="cta mb"><button id="bCar" class="go alt"><i data-i="car"></i><span data-t="car"></span></button><button id="bMap" class="go alt"><i data-i="map"></i><span data-t="map"></span></button><button id="bNet" class="go alt"><i data-i="net"></i><span data-t="friends"></span></button><button id="play" class="go" data-t="go" disabled></button></div>
  </div>
 </div>
@@ -96,9 +100,9 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 </style>
 <style>
 /* workshop: the car stays in view, the shelf is on the right */
-#gar{background:linear-gradient(90deg,#070c1300 38%,#070c13c0 50%,#070c13f0 64%)}
-#gar header{position:absolute;left:var(--sl);top:10px;right:calc(50% + 10px)}#gar header h2{flex:1;text-shadow:0 1px 8px #000a}#gMoney{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #000a}
-#gPick{position:absolute;right:var(--sr);top:0;bottom:0;width:min(calc(50% - var(--sr)),500px);display:flex;flex-direction:column;padding:10px 0 var(--sb);gap:8px}
+#gar,#chr{background:linear-gradient(90deg,#070c1300 38%,#070c13c0 50%,#070c13f0 64%)}
+#gar header,#chr header{position:absolute;left:var(--sl);top:10px;right:calc(50% + 10px)}#gar header h2,#chr header h2{flex:1;text-shadow:0 1px 8px #000a}#gMoney{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #000a}
+#gPick,#cPick{position:absolute;right:var(--sr);top:0;bottom:0;width:min(calc(50% - var(--sr)),500px);display:flex;flex-direction:column;padding:10px 0 var(--sb);gap:8px}
 #gTabs button{min-height:42px}#gTabs svg{width:26px;height:26px}
 .gp{flex:1;padding-right:2px}
 .vh{flex:none;width:122px;min-height:60px;border-radius:12px;background:#ffffff1f;padding:8px 10px;text-align:left;line-height:1.15}.vh b{display:block;font-size:17px;font-weight:800}.vh small{font-size:12.5px;color:var(--sub);display:block}.vh[aria-checked=true]{background:#fff;color:var(--ink)}.vh[aria-checked=true] small{color:#43505f}
@@ -113,11 +117,15 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 .oc .gd{color:#8fe6a6}.oc .lk{color:#9fb0c2}.oc[aria-pressed=true] .gd{color:#0f6a32}.oc.try{background:#ff7a1a33;box-shadow:inset 0 0 0 2.5px var(--or)}.oc.try small:nth-child(2){color:#ffc79a}.pips s.try{background:none;box-shadow:inset 0 0 0 2px var(--or)}.eye{flex:none;width:44px;height:44px;border-radius:11px;background:#ffffff24;display:grid;place-items:center}.eye.on{background:#ff7a1a33;box-shadow:inset 0 0 0 2.5px var(--or)}.pips+.eye{margin-left:0}
 .look #gPick{display:none}.look #gar{background:none}#gEye[aria-pressed=true]{background:#fff;color:var(--ink)}
 #gTry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center;background:#0f1a27;border-radius:14px;padding:7px 7px 7px 12px;box-shadow:inset 0 0 0 2px var(--or)}#gTry p{line-height:1.15}#gTry b{display:block;font-size:14.5px}#gTry small{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gTry .go{min-height:46px;font-size:15.5px;flex:none;padding:0 13px;white-space:nowrap}#gTry .dim{opacity:.5}
-.wear{color:#ff9b8a}#gPick .cta{margin:0}#garOk{min-height:46px}
+.wear{color:#ff9b8a}#gPick .cta,#cPick .cta{margin:0}#garOk{min-height:46px}
 </style>
 <div id="gar" class="scr" hidden>
  <header><button class="ib" id="garX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 id="gName"></h2><div id="gMoney"></div><button class="ib" id="gEye" data-l="whole" data-i="eye"></button></header>
  <div id="gPick"><div class="seg" id="gTabs"></div><div class="gp sc" id="gBody"></div><div id="gTry" hidden></div><div class="cta"><button id="garOk" class="go" data-t="done"></button></div></div>
+</div>
+<div id="chr" class="scr" hidden>
+ <header><button class="ib" id="cX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 data-t="whoh"></h2><button class="ib" id="cDice" data-l="dice" data-i="dice"></button></header>
+ <div id="cPick"><div class="gp sc" id="cBody"></div><div class="cta"><button id="cOk" class="go" data-t="done"></button></div></div>
 </div>
 <div id="map2" class="scr sheet" hidden>
  <header><button class="ib" id="mapX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 id="mHead" data-t="map"></h2></header>
@@ -127,6 +135,9 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 <div id="set" class="scr sheet" hidden>
  <header><button class="ib" id="setX" data-l="back"><svg class="i"><use href="#i-back"/></svg></button><h2 data-t="set"></h2></header>
  <div class="body">
+  <h3 data-t="gfx" id="hGfx"></h3><div class="seg" id="oGfx"></div><p class="note" id="nGfx"></p><div id="gOwn" hidden></div>
+  <div class="opt" style="margin-top:6px"><span data-t="fps"></span><div class="seg" id="oFps"></div></div><p class="note" style="margin-top:0" data-t="fpsn"></p>
+  <div class="opt"><span data-t="heat"></span><div id="heat"><b></b></div></div>
   <div id="tcSet"><h3 data-t="steer"></h3><div class="seg" id="oSteer"></div><p class="note" id="nSteer"></p>
   <div class="opt"><label for="sens" data-t="sens"></label><input id="sens" type="range" min=".6" max="1.5" step=".05" style="max-width:230px"></div>
   <h3 data-t="gas"></h3><div class="seg" id="oGas"></div><p class="note" id="nGas"></p></div>
@@ -134,7 +145,6 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
   <h3 data-t="wcy"></h3><div class="seg" id="oWcy"></div><p class="note" data-t="wcn"></p>
   <h3 data-t="gbox"></h3><div class="seg" id="oGbx"></div><p class="note" id="nGbx"></p>
   <div class="opt"><span data-t="dmgs"></span><div class="seg" id="oDmg"></div></div>
-  <h3 data-t="gfx"></h3><div class="seg" id="oGfx"></div><p class="note" data-t="gfxn"></p>
   <div class="opt" style="margin-top:8px"><span data-t="unit"></span><div class="seg" id="oUnit"></div></div>
   <div class="opt"><span data-t="sound"></span><div class="seg" id="oSound"></div></div>
   <div id="wBox"><h3><span data-t="world"></span> <span id="wSeed"></span></h3><div class="cta" style="margin-top:0"><button id="wNew" class="go alt" data-t="wnew"></button><button id="wHome" class="go alt" style="flex:0 0 auto">56</button></div><p class="note" data-t="worldn"></p></div>
@@ -204,11 +214,11 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 .tc #kb,.fn #pads{display:none}.tc #tcSet~#x{display:none}.fn #pV{display:none}
 /* roomy screens */
 .big #dash:not(.mini){width:min(404px,calc(100% - 560px));left:50%;bottom:16px}.big #dash.mini{width:276px;top:66px}.big #map{width:128px;height:128px}.big #pz{left:calc(var(--sl) + 140px)}.big #pV{left:calc(var(--sl) + 194px)}.big :is(#pX,#pO,#pE,#pF,#qk){top:146px}.big #mon,.big #clk{font-size:21px}.big #wbar{bottom:206px}.big.cab #wbar{bottom:20px}.fn #qk{display:none}.big.fn #dash:not(.mini){left:auto;right:var(--sr);transform:none;bottom:14px;width:404px}
-.big{--sl:max(22px,env(safe-area-inset-left));--sr:max(22px,env(safe-area-inset-right));--sb:20px}.big #pick{gap:14px}.big .seg button,.big .cy button{min-height:46px}.big #gsw{top:78px;width:270px}.big .mb .alt{font-size:14px;gap:4px}.big #pick .go{min-height:58px}.big #job{top:90px}.big #tool{top:90px;max-height:calc(100% - 110px)}.big h2{font-size:28px}.big .mc b{font-size:19px}.big .mc span{font-size:14px}.big .mc{width:200px}
-.nar .tw{grid-template-columns:1fr}.nar .ar{grid-template-columns:repeat(4,1fr)}
+.big{--sl:max(22px,env(safe-area-inset-left));--sr:max(22px,env(safe-area-inset-right));--sb:20px}.big #pick{gap:14px}.big .seg button,.big .skr>button{min-height:46px}.big #gsw{top:78px;width:270px}.big .mb .alt{font-size:14px;gap:4px}.big #pick .go{min-height:58px}.big #job{top:90px}.big #tool{top:90px;max-height:calc(100% - 110px)}.big h2{font-size:28px}.big .mc b{font-size:19px}.big .mc span{font-size:14px}.big .mc{width:200px}
+.nar .skr>button{width:auto}.nar .skr>button b{display:none}.nar .skr>button span{min-width:46px}.nar #mside button{padding:3px 11px}.nar .mc{height:clamp(84px,calc(var(--vh)*27),150px)}.low #pick{gap:7px;padding-top:6px}.low .seg button,.low .skr>button{min-height:36px;padding-block:0}.low #pick .go{min-height:48px}.low .mc{height:clamp(64px,calc(var(--vh)*100 - 246px),110px)}.nar .ar{grid-template-columns:repeat(4,1fr)}
 </style>
 <div id="hud" hidden>
- <canvas id="cmp" width="400" height="68"></canvas><div id="rt"><span id="mon"></span><span id="sk"><i id="wxi" role="img"></i><span id="clk"></span></span><div id="obj"></div></div>
+ <button id="dmv" type="button" hidden><span id="dmc"></span><span id="dmt"></span></button><canvas id="cmp" width="400" height="68"></canvas><div id="rt"><span id="mon"></span><span id="sk"><i id="wxi" role="img"></i><span id="clk"></span></span><div id="obj"></div></div>
  <canvas id="dash" width="616" height="256"></canvas><div id="tags"></div><div id="hooks"></div>
  <canvas id="map" width="176" height="176" role="button" data-l="map"></canvas>
  <div id="wp" hidden><i></i><span></span></div><div id="msg" aria-live="polite"></div><div id="hint" aria-live="polite"></div>
@@ -238,7 +248,7 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 </style>
 <div id="pau" class="scr" hidden>
  <h2 data-t="paused" style="font-size:32px;margin-bottom:4px"></h2>
- <div class="cta"><button id="pC" class="go" data-t="cont"></button></div><div class="cta"><button id="pMap" class="go alt"><i data-i="map"></i><span data-t="map"></span></button><button id="pCar" class="go alt"><i data-i="car"></i><span data-t="car"></span></button></div><div class="cta"><button id="pSet" class="go alt"><i data-i="set"></i><span data-t="set"></span></button><button id="pM" class="go alt" data-t="menu"></button></div>
+ <div class="cta"><button id="pC" class="go" data-t="cont"></button></div><div class="cta"><button id="pMap" class="go alt"><i data-i="map"></i><span data-t="map"></span></button><button id="pCar" class="go alt"><i data-i="car"></i><span data-t="car"></span></button></div><div class="cta"><button id="pWho" class="go alt"><i data-i="who"></i><span data-t="who"></span></button><button id="pGfx" class="go alt"><i data-i="gfx"></i><span data-t="gfx"></span></button></div><div class="cta"><button id="pSet" class="go alt"><i data-i="set"></i><span data-t="set"></span></button><button id="pM" class="go alt" data-t="menu"></button></div>
 </div>
 </div>
 

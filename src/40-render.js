@@ -1,9 +1,17 @@
 /* ================= Renderer and quality levels ================= */
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:SET.gfx==='high'?'high-performance':SET.gfx==='low'?'low-power':'default'});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=false;
-/* near: full-detail trees, far: any trees, b0: size of the finest ground tile */
-const QUAL={high:{pr:2,ms:4,sh:2048,near:touch?64:92,far:700,b0:8,fx:1,flakes:1,grass:1,meadow:touch?120:168,blade:touch?104:190},mid:{pr:1.5,ms:4,sh:2048,near:66,far:560,b0:8,fx:1,flakes:.7,grass:.7,meadow:104,blade:touch?76:120},low:{pr:1,ms:0,sh:1024,near:44,far:430,b0:16,fx:0,flakes:.4,grass:.35,meadow:56,blade:0}};
-let QL=QUAL[SET.gfx]||QUAL.high,pr=Math.min(devicePixelRatio||1,QL.pr);
+/* mp: how many million points the picture may have, whatever the screen; near: full-detail trees, far: any trees, b0: size of the finest ground tile, lq: plain ground, mk: how many frames pass between two tidyings of the wheel tracks */
+const QUAL={high:{mp:3.6,pr:2,ms:4,sh:2048,near:touch?64:92,far:700,b0:8,fx:1,flakes:1,grass:1,meadow:touch?120:168,blade:touch?90:150,mk:6},
+ mid:{mp:1.55,pr:2,ms:2,sh:1536,near:60,far:540,b0:8,fx:1,flakes:.7,grass:.7,meadow:120,blade:touch?64:96,mk:12},
+ low:{mp:.80,pr:1.5,ms:2,sh:1024,near:38,far:400,b0:16,fx:0,flakes:.4,grass:.35,meadow:52,blade:0,lq:1,mk:18}};
+/* how far the ground stays crisp when seen flat: each step more is another look at every texture, for every point */
+const ANI=[],anOf=()=>QL.mk>6?QL.lq?3:4:8,sharp1=(t,k=1)=>{ANI.push([t,k]);t.anisotropy=Math.max(1,Math.round(anOf()*k));return t};
+/* chosen piece by piece: sharpness, shadows, grass, distance, lens effects */
+const OWN={mp:[.6,1,1.6,2.6,4.7],sh:[0,1024,1536,2048],gr:[0,1,2,3],vw:[0,1,2],fx:[0,1]};SET.gq={mp:2,sh:2,gr:2,vw:1,fx:1,...(SET.gq&&typeof SET.gq==='object'?SET.gq:{})};for(const k in OWN)if(!(SET.gq[k]>=0&&SET.gq[k]<OWN[k].length))SET.gq[k]=1;
+const ownQ=()=>{const g=SET.gq;return{mp:OWN.mp[g.mp],pr:2,ms:g.mp>2?4:2,sh:OWN.sh[g.sh]||512,nosh:!g.sh,near:[34,58,92][g.vw],far:[380,540,700][g.vw],b0:g.vw?8:16,fx:g.fx,flakes:g.fx?1:.5,grass:[.15,.4,.7,1][g.gr],meadow:[0,60,104,168][g.gr],blade:[0,0,touch?64:96,touch?90:150][g.gr],lq:g.vw||g.fx?0:1,mk:12}};
+const qualOf=k=>k==='own'?ownQ():QUAL[k];if(!['auto','low','mid','high','own'].includes(SET.gfx))SET.gfx='auto';if(![30,60,0].includes(SET.fps))SET.fps=60;
+let QL=qualOf(SET.gfx)||QUAL.mid,pr=1;
 
 /* ================= Shared shader pieces ================= */
 /* Every colour is written display-ready into one target, then graded in the post pass. The sky and the haze use one function. */
@@ -57,7 +65,7 @@ const NTH=new Float32Array(65536),NT=(()=>{const n=256,h=new Float32Array(n*n),d
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,a=1;for(const p of[6,13,27,55]){v+=a*tn(x/n*p,y/n*p,p);a*=.52}h[y*n+x]=v}
  NTH.set(h); for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,w=(i,j)=>h[((y+j+n)%n)*n+(x+i+n)%n];
   d[k]=clamp(128+(w(1,0)-w(-1,0))*900,0,255);d[k+1]=clamp(128+(w(0,1)-w(0,-1))*900,0,255);d[k+2]=clamp(128+w(0,0)*150,0,255);d[k+3]=255}
- const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t})();
+ const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;sharp1(t,.25);t.needsUpdate=true;return t})();
 U.uN.value=NT;
 const smp=(u,v)=>{const X=Math.floor(u),Y=Math.floor(v),a=u-X,b=v-Y,x0=X&255,x1=(X+1)&255,y0=(Y&255)<<8,y1=((Y+1)&255)<<8,p=NTH[y0+x0],q=NTH[y1+x0],m=p+(NTH[y0+x1]-p)*a;return m+(q+(NTH[y1+x1]-q)*a-m)*b};
 /* cracks in lake ice: distance to the edges of two warped Voronoi nets, built when a lake is first driven */
@@ -218,7 +226,7 @@ const VERT={inst:'vec3 transformed=position;',far:'vec3 transformed=position;',
  /* distant trees: hidden where the detailed ones stand, rising out of the ground at the far edge */
 
  /* the meadow: a carpet of tufts that is always around the camera; each finds its own place, height and colour from the land maps */
- grass:`vec3 transformed=vec3(0.);float gst=0.;{float n=uGr.x,sp=uGr.y;vec2 c=floor(uEye.xz/sp),id=c+mod(aG.xy-c+n*.5,n)-n*.5,q=mod(id,977.);vec4 h=fract(sin(vec4(dot(q,vec2(12.99,78.23)),dot(q,vec2(39.35,11.14)),dot(q,vec2(73.16,52.24)),dot(q,vec2(27.17,61.7))))*vec4(43758.5,22578.1,19642.3,31415.9));
+ grass:`vec3 transformed=vec3(0.);float gst=0.;{float n=uGr.x,sp=uGr.y;vec2 c=floor(uEye.xz/sp),id=c+aG.xy,q=mod(id,977.);vec4 h=fract(sin(vec4(dot(q,vec2(12.99,78.23)),dot(q,vec2(39.35,11.14)),dot(q,vec2(73.16,52.24)),dot(q,vec2(27.17,61.7))))*vec4(43758.5,22578.1,19642.3,31415.9));
   vec2 p=(id+.5+(h.xy-.5)*.95)*sp;float d=distance(p,uEye.xz),R=n*sp*.5;vec4 w=textureLod(uWM,${uvG('p')},0.),s=textureLod(uWQ,${uvH('p')},0.),f=textureLod(uF0,p/128.,0.);
   float k=smoothstep(R*.98,R*.66,d)*(1.-smoothstep(.10,.26,w.b))*(1.-smoothstep(.10,.40,s.g))*(1.-.9*smoothstep(.25,.7,f.a))*(1.-smoothstep(.54,.70,w.a)*.85)*(1.-smoothstep(.40,.15,w.a)*.55)*smoothstep(1.,3.2,w.r*32.)*(1.-.5*w.g);
   vec2 hh=land2(p);float y=hh.x,sl=length(textureLod(uNM,${uvG('p')},0.).rg);k*=1.-smoothstep(.45,.75,sl);k*=1.-smoothstep(uSnw.x-20.,uSnw.x+uSnw.y*.6,y);float dry=s.r;k*=step(h.z,1.05-dry*.45);k*=1.-.85*smoothstep(.55,1.35,(uEye.y-y)/max(d,.1));
@@ -309,7 +317,7 @@ const PF=pass(GU,`uniform sampler2D ao;uniform float ak;uniform vec2 px;uniform 
  o+=(gn-.5)*.02;gl_FragColor=vec4(o,1.);}`);
 /* the frame of the game. A phone held upright gets the whole frame turned a quarter, so that play is always sideways; at() and box() speak the frame's own coordinates */
 let port=false,VW=1,VH=1,ROT=false;const sv=new T.Vector3(),APP=$('app'),at=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY},box=e=>{const b=e.getBoundingClientRect();return ROT?{left:b.top,top:innerWidth-b.right,width:b.height,height:b.width}:{left:b.left,top:b.top,width:b.width,height:b.height}};
-function size(){ROT=touch&&innerHeight>innerWidth;VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;APP.style.cssText=ROT?`width:${VW}px;height:${VH}px;transform:translateX(${VH}px) rotate(90deg)`:'';APP.style.setProperty('--vw',VW/100+'px');APP.style.setProperty('--vh',VH/100+'px');const cl=APP.classList;cl.toggle('rot',ROT);cl.toggle('tc',touch);cl.toggle('fn',!touch);cl.toggle('big',VH>560);cl.toggle('nar',VW<760);R.setPixelRatio(pr);R.setSize(VW,VH,false);port=VW<VH;cam.aspect=VW/VH;cam.fov=port?64:52;cam.updateProjectionMatrix();
+function size(){ROT=touch&&innerHeight>innerWidth;VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;APP.style.cssText=ROT?`width:${VW}px;height:${VH}px;transform:translateX(${VH}px) rotate(90deg)`:'';APP.style.setProperty('--vw',VW/100+'px');APP.style.setProperty('--vh',VH/100+'px');const cl=APP.classList;cl.toggle('rot',ROT);cl.toggle('tc',touch);cl.toggle('fn',!touch);cl.toggle('big',VH>560);cl.toggle('nar',VW<760);cl.toggle('low',VH<400);pr=Math.min(devicePixelRatio||1,QL.pr,Math.max(.5,Math.sqrt(QL.mp*1e6/(VW*VH))));R.setPixelRatio(pr);R.setSize(VW,VH,false);port=VW<VH;cam.aspect=VW/VH;cam.fov=port?64:52;cam.updateProjectionMatrix();
  const v=R.getDrawingBufferSize(new T.Vector2());RT.setSize(v.x,v.y);const w=Math.max(2,v.x>>2),h=Math.max(2,v.y>>2);RA.setSize(w,h);RB.setSize(w,h);RO.setSize(Math.max(2,v.x>>1),Math.max(2,v.y>>1));PA.uniforms.px.value.set(1/v.x,1/v.y);GU.px.value.set(1/v.x,1/v.y);PB.uniforms.px.value.set(1/v.x,1/v.y)}
 addEventListener('resize',size);
 function full(m,to){quad.material=m;R.setRenderTarget(to);R.render(PS,PC)}

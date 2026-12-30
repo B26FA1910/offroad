@@ -1,0 +1,11 @@
+/* ================= Me: a look put together by the player, eight figures long ================= */
+/* who, clothes, their colour, sash, hat, its colour, skin, hair */
+const ME_K=['er','em','huu','ohin','ovoo','emee'],ME_W=['deel','coat'],ME_H=['toort','loov','burkh','scarf','cap','none'],
+ ME_C=['#1c3f86','#9a1f2c','#1f6a48','#0f6f78','#5c3a20','#57307c','#24262b','#6d7680','#b98a34','#b0446e'],ME_S=['#e08a1c','#2f9a86','#b8301f','#d8507a','#27457e','#e0c24a','#dcd6c6','#1d1d22'],ME_F=['#d8ab88','#c99871','#b27c58','#84543a'],ME_R=['#17120f','#3a2216','#6e4626','#b9b4ab'],
+ ME_N=[6,2,10,8,6,10,4,4],ME_0='00000110',okWho=s=>typeof s==='string'&&s.length===8&&[...s].every((c,i)=>c>='0'&&+c<ME_N[i]),myWho=()=>okWho(SET.who)?SET.who:ME_0;
+const mixC=(a,b,t)=>{const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16);return'#'+[16,8,0].map(s=>Math.round(lerp(p>>s&255,q>>s&255,t)).toString(16).padStart(2,'0')).join('')};
+const ME_B={er:{h:1.76,seed:3},em:{h:1.65,seed:19,fem:1,braid:1,thin:1,nose:.80,fat:.94},huu:{h:1.24,seed:11,child:1,nose:.66,cheek:1.3,wide:1.03,hem:.29},ohin:{h:1.19,seed:13,child:1,fem:1,braid:1,nose:.62,cheek:1.3,wide:1.02,hem:.29},ovoo:{h:1.68,seed:9,old:1,beard:1,thin:1,stoop:.08,fat:1.05,nose:1.12},emee:{h:1.56,seed:5,old:1,fem:1,fat:1.14,stoop:.10,nose:.92}};
+function lookOf(s){const[k,w,d,b,h,c,f,r]=[...s].map(Number),q=ME_C[d],hq=ME_C[c],y=d===8,coat=w===1;return{...ME_B[ME_K[k]],wear:ME_W[w],hat:ME_H[h],deel:q,lite:mixC(q,'#f2ead8',d===6?.22:.36),tr:[mixC(q,'#05070a',.78),y?'#7c2418':'#d8a640','#f2dfa8'],sashC:ME_S[b],hatC:hq,hatL:c===8?'#7c2418':'#d8a640',scarfC:hq,skin:ME_F[f],hair:ME_R[r],knot:c===1?'#e0b04a':'#b8231f',...(coat?{hem:.80,boot:'#2b2622'}:{})}}
+/* a look nobody wears any more gives its pictures back */
+const ownKits=[];function ownKit(k,o){const m=ownKits.indexOf(k);if(m>=0)ownKits.splice(m,1);ownKits.push(k);while(ownKits.length>14){const i=ownKits.findIndex(q=>q!==k&&!FKIT[q]?.n);if(i<0)break;const q=ownKits.splice(i,1)[0],K=FKIT[q];K.g.dispose();K.m.map.dispose();K.m.dispose();delete FKIT[q]}return o||lookOf(k.slice(1))}
+const dropFolk=f=>{if(!f)return;f.g.removeFromParent();const K=FKIT[f.k];if(K?.n)K.n--},ownFolk=s=>{const k='@'+(okWho(s)?s:ME_0),f=folk(k);FKIT[k].n=(FKIT[k].n||0)+1;return f};
