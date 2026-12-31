@@ -2,7 +2,7 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8">
-<title>Rally</title>
+<title>LOFLO Rally</title>
 <meta name="claude:search" content="Rally: a 3D rally racing game in four seasons on Mongolian tracks. Choose winter snow and lake ice, or spring, summer and autumn gravel with dust, flying stones, grass, forests, rain and a lakeside causeway. Eight cars with 32 liveries, own number, hour of the day and weather, computer rivals in four classes, turbo, drift, dents with a small picture of what broke, graphics levels, online rooms with friends, touch and keyboard controls, Mongolian and English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
@@ -2087,7 +2087,7 @@ const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';$('nMk').onclick=()=>enter(Array.fro
 $('nJn').onclick=()=>enter($('code').value,false);$('code').onkeydown=e=>{if(e.key==='Enter')$('nJn').click()};
 $('bOn').onclick=netOpen;$('netX').onclick=()=>{if(inRoom())leaveRoom();else{show('menu');drawPick()}};$('rLv').onclick=()=>leaveRoom();$('rGo').onclick=hostStart;$('rCh').onclick=()=>{show('menu');drawPick()};
 /* a link that brings a friend straight into this room */
-$('rInv').onclick=async()=>{const url=`${SITE}/?room=${net.code}`,b=$('rInv');try{if(touch&&navigator.share){await navigator.share({title:'Rally',text:tx('come')+net.code,url});return}await navigator.clipboard.writeText(url);b.textContent=tx('copied')}catch(e){if(e?.name==='AbortError')return;b.textContent=url.replace(/^https?:\/\//,'')}setTimeout(()=>{b.textContent=tx('invite')},2600)};
+$('rInv').onclick=async()=>{const url=`${SITE}/?room=${net.code}`,b=$('rInv');try{if(touch&&navigator.share){await navigator.share({title:'LOFLO Rally',text:tx('come')+net.code,url});return}await navigator.clipboard.writeText(url);b.textContent=tx('copied')}catch(e){if(e?.name==='AbortError')return;b.textContent=url.replace(/^https?:\/\//,'')}setTimeout(()=>{b.textContent=tx('invite')},2600)};
 async function fromLink(){const c=own()&&(new URLSearchParams(location.search).get('room')||'').toUpperCase();if(!c)return;history.replaceState(null,'',location.pathname);if(!/^[A-Z0-9]{4}$/.test(c))return;await netOpen();if(net.st==='ok')enter(c,false)}
 /* name tags float over real people */
 function tag(c){if(!c.m.tag){c.m.tag=new T.Sprite(fx(new T.SpriteMaterial({transparent:true,depthWrite:false,fog:false}),'plain',{key:'tag'}));c.m.tag.scale.set(2.6,.65,1);c.m.tag.position.y=2.75;c.m.tag.renderOrder=8;c.m.add(c.m.tag)}
