@@ -84,9 +84,9 @@ function genAO(){for(let j=0;j<LG;j++)for(let i=0;i<LG;i++){HL[j*LG+i]=H[j*2*GN+
 /* sweep the land from the sunny side, carrying the height of the shadow with it */
 function*sweep(v){const X=v.x,Z=v.z,xm=Math.abs(X)>=Math.abs(Z),d=Math.sign(xm?X:Z)||1,ra=xm?Z/Math.abs(X):X/Math.abs(Z),drop=LC*Math.hypot(1,ra)*v.y/Math.hypot(X,Z),to=LMS[bakeI^1],A=to.image.data,half=T.DataUtils.toHalfFloat;hs.fill(-400);
  for(let n=1;n<LG;n++){const i=d>0?LG-1-n:n,pi=i+d;for(let j=0;j<LG;j++){const q=clamp(j+ra,0,LG-1.001),a=Math.floor(q),f=q-a,P=xm?a*LG+pi:pi*LG+a,B=xm?P+LG:P+1,h=HL[P]+(HL[B]-HL[P])*f,s=hs[P]+(hs[B]-hs[P])*f,k=xm?j*LG+i:i*LG+j;hs[k]=Math.max(h,s)-drop;A[k*2]=half(hs[k]);A[k*2+1]=LAO[k]}if(n%6===0)yield}
- to.needsUpdate=true}
-function bakeNow(){BSUN.copy(SUN);for(let q=0;q<2;q++){bakeI=q;for(const _ of sweep(SUN));}bake=null;bakeK=1;U.uLK.value=0;bakeI=0}
-function bakeStep(dt){if(bake){const t=performance.now();while(performance.now()-t<1)if(bake.next().done){bake=null;bakeK=0;break}return}
+ /* to the chip in bands, one to a picture: all at once it could be felt */if(bakeAll){to.needsUpdate=true;return}for(let y=0;y<LG;y+=32){if(!texRows(to,y,32)){to.needsUpdate=true;return}yield 1}}
+let bakeAll=false;function bakeNow(){bakeAll=true;BSUN.copy(SUN);for(let q=0;q<2;q++){bakeI=q;for(const _ of sweep(SUN));}bake=null;bakeK=1;U.uLK.value=0;bakeI=0;bakeAll=false}
+function bakeStep(dt){if(bake){const t=performance.now();while(performance.now()-t<1){const q=bake.next();if(q.done){bake=null;bakeK=0;break}if(q.value)break}return}
  if(bakeK<1){bakeK=Math.min(1,bakeK+dt/2.5);U.uLK.value=bakeI?1-bakeK:bakeK;if(bakeK>=1)bakeI^=1;return}
  if(BSUN.dot(SUN)<(QL.mk>6?.9985:.9994)){BSUN.copy(SUN);bake=sweep(BSUN.clone())}}
 

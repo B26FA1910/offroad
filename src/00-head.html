@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Snow Offroad</title>
-<meta name="claude:search" content="3D offroad driving game in Mongolian and English. Drive rough trails from Ulaanbaatar to famous places of Mongolia, or pick the Gobi, Khuvsgul, Altai or random land. Choose your character, get out and walk; people in deels talk and give jobs. Ten 4x4s with a cabin, ignition, gears, beams, parts and brakes to upgrade, 28 liveries. Winch hooks to trees, rocks and posts. Deep mud with ruts, fords, tyre pressure, fuel, a small picture of what broke, graphics levels, four seasons, friends online. Phones play in landscape. Three.js.">
+<meta name="claude:search" content="3D offroad driving game in Mongolian and English. Drive rough trails from Ulaanbaatar to famous places of Mongolia, or pick the Gobi, Khuvsgul, Altai or random land. Choose your character, get out and walk; people in deels talk and give jobs. Ten 4x4s with a cabin, ignition, gears, beams, parts and brakes to upgrade, 28 liveries. Winch hooks to trees, rocks and posts. Deep mud with ruts, fords, tyre pressure, fuel, working wipers, a small picture of what broke, graphics levels, four seasons, friends online. Phones play in landscape. Three.js.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1018">
 <style>
@@ -196,7 +196,7 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
 #pP{width:58px;height:58px;right:calc(var(--sr) + 196px);bottom:var(--sb);font-size:27px}[data-gbox=man] #pP{width:48px;height:48px;font-size:22px;right:calc(var(--sr) + 201px);bottom:calc(var(--sb) + 132px)}
 #qk{position:absolute;left:calc(var(--sl) + 208px);top:100px;display:flex;gap:6px;pointer-events:auto;text-shadow:none}#qk .ib{width:46px;height:46px;min-width:46px;border-radius:50%;padding:0;background:#0f1a2759;border:2px solid #ffffff66}#qW.on{background:var(--or);color:#160a00}
 /* keyboard: the same pictures with their keys, also clickable */
-#kb{position:absolute;left:var(--sl);bottom:14px;display:grid;grid-template-columns:repeat(4,46px);gap:7px;pointer-events:auto;text-shadow:none}#kb button{position:relative;height:46px;border-radius:12px;background:#0f1a2799;display:grid;place-items:center}#kb button:hover{background:#0f1a27e0}#kb small{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:700;color:#ffd9b8}#kb .on4 small{color:#3a1c00}
+#kb{position:absolute;left:var(--sl);bottom:14px;display:grid;grid-template-columns:repeat(5,46px);gap:7px;pointer-events:auto;text-shadow:none}#kb button{position:relative;height:46px;border-radius:12px;background:#0f1a2799;display:grid;place-items:center}#kb button:hover{background:#0f1a27e0}#kb small{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:700;color:#ffd9b8}#kb .on4 small{color:#3a1c00}
 #tool{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:min(440px,60%);max-height:calc(100% - 16px);background:#0f1a27f2;border-radius:18px;padding:10px 14px;pointer-events:auto;text-shadow:none;z-index:3}#tool h3{margin:8px 0 4px;display:flex;justify-content:space-between}#tool h3:first-child{margin-top:0}
 .ch{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}.ch button{min-height:42px;border-radius:10px;background:#ffffff1f;font-weight:700;font-size:13.5px;line-height:1.1}.ch button small{display:block;font-size:12.5px;color:var(--sub);font-weight:500}
 .tr{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.tr button{min-height:46px;border-radius:12px;background:#ffffff24;font-weight:700;padding:4px 8px;line-height:1.15}.tr button:disabled{opacity:.4}.tr button small{display:block;font-weight:500;color:var(--sub);font-size:13px}.tr .hot{background:var(--or);color:#160a00}.tr .hot small{color:#4a2300}
@@ -236,7 +236,7 @@ h1{flex:1;white-space:nowrap;font-size:clamp(22px,calc(var(--vw)*3),46px);line-h
  <button id="pz" class="ib" data-l="pause" data-i="pause"></button>
  <div id="kb"></div>
  <div id="wbar" hidden><button id="wPull" class="go" data-l="wpull" data-i="winch"></button><button id="wOff" class="go alt" data-l="wrel"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="3"/></svg></button><b id="wTen"></b></div>
- <div id="qk"><button id="qT" class="ib" data-l="tools" data-i="tool"></button><button id="qW" class="ib" data-l="winch" data-i="winch"></button><button id="qF" class="ib" data-l="foot" data-i="foot"></button></div>
+ <div id="qk"><button id="qT" class="ib" data-l="tools" data-i="tool"></button><button id="qW" class="ib" data-l="winch" data-i="winch"></button><button id="qB" class="ib" data-l="wip" data-i="wip"></button><button id="qF" class="ib" data-l="foot" data-i="foot"></button></div>
  <div id="npt" hidden></div><div id="dlg" class="sc" hidden></div>
  <div id="ftp" hidden><div id="jy"><i></i></div><button id="fIn" data-l="footin" data-i="car"></button><button id="fTalk" data-l="talk" data-i="talk"></button><button id="fRun" data-l="ftrun" data-i="run"></button><button id="fJmp" data-l="ftjump" data-i="jump"></button><button id="fCam" data-l="cam" data-i="cam"></button></div>
  <div id="tool" class="sc" hidden></div>

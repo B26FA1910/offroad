@@ -2105,9 +2105,10 @@ function buildWorld(c){WG.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geomet
 /* another hour or other weather over the same land: only the light is worked out again */
 let litKey='';function relight(c){const k=(c.td||'auto')+(c.wx||'auto');if(k===litKey)return;litKey=k;setLight(lightFor(TR,seed,c.td,c.wx));pickSun(LT);genLight();genTreeMap();nightly()}
 /* returns when the asked-for world is standing; quick skips the paper intro */
+async function warm(){try{const on=[];S.traverse(o=>{if(o.isLight)return;on.push([o,o.visible,o.frustumCulled,o.castShadow]);o.visible=true;o.frustumCulled=false});for(const o of casters)o.castShadow=true;R.setRenderTarget(RT);if(R.compileAsync)await Promise.race([R.compileAsync(S,cam),new Promise(r=>setTimeout(r,9000))]);R.setRenderTarget(RT);RT.viewport.set(0,0,2,2);R.render(S,cam);RT.viewport.set(0,0,RT.width,RT.height);R.setRenderTarget(null);for(const[o,v,c,s]of on){o.visible=v;o.frustumCulled=c;o.castShadow=s}}catch(e){console.warn('warm',e)}}
 async function loadWorld(c,quick){while(busyW)await busyW;if(worldKey===keyOf(c)){relight(c);if(CLS!==CLASS[c.cl]){CLS=CLASS[c.cl];genSpeeds()}if(quick)settle();return}
  $('load').textContent=tx('load');$('load').hidden=false;$('play').disabled=true;let done;busyW=new Promise(r=>done=r);await frame2();
- try{buildWorld(c);soloCars();toGrid();place(0);U.uC.value.set(me.x,me.z);U.uM.value=0;menuT=0;gate.visible=puffs.visible=marks.visible=false;cars.forEach(k=>k.m.visible=false);if(quick||calm){settle();menuT=9}camera(1,true)}
+ try{buildWorld(c);soloCars();toGrid();place(0);U.uC.value.set(me.x,me.z);U.uM.value=0;menuT=0;gate.visible=puffs.visible=marks.visible=false;cars.forEach(k=>k.m.visible=false);if(quick||calm){settle();menuT=9}camera(1,true);await warm()}
  finally{busyW=null;$('load').hidden=true;$('play').disabled=false;done()}}
 function wantWorld(){clearTimeout(wantT);if(netRace)return;wantT=setTimeout(()=>{if(mode==='menu'||mode==='over'){mode='menu';loadWorld(soloCfg())}},320)}
 function settle(){U.uM.value=9;wires.forEach(w=>w.visible=false);casters.forEach(o=>o.castShadow=true);gate.visible=marks.visible=puffs.visible=true;cars.forEach(c=>c.m.visible=!c.gone);alone()}
