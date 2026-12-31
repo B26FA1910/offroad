@@ -697,7 +697,7 @@ return module.exports})();
    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, g = new THREE.CylinderGeometry(0.0105, 0.0115, 0.026, 6); g.rotateZ(-Math.PI / 2); g.translate(0.072, Math.cos(a) * 0.070, Math.sin(a) * 0.070); bk('chrome').addGeometry(g); }
    return B;
  }
-return{buildCar,buildWheel}})(T);
+return{buildCar,buildWheel,Delaunator}})(T);
 
 /* what each surface of the model is in the game: flag of the car shader, colour, how much open sky it sees, 1 if it is seen from both sides */
 const CASTM={paint:[1,'#ffffff',1],mcap:[1,'#ffffff',1],hand:[1,'#ffffff',1],finPaint:[1,'#ffffff',1],wallPaint:[1,'#ffffff',.75,1],gloss:[3,'#0d1013',1],stalk:[3,'#0b0d10',.8,1],trim:[0,'#15181c',.9],trim2:[0,'#0c0e11',.7,1],dark:[0,'#07080a',.35],well:[0,'#0a0b0c',.25,1],seam:[0,'#141518',.45],seamLt:[0,'#6d6f73',.8],

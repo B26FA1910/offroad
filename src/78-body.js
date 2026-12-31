@@ -1,10 +1,11 @@
-/* ================= The car: its measures, and its outline as a distance field ================= */
+/* ================= The cars: their measures, and its outline as a distance field ================= */
 /* Forward is -z, y = 0 is the ground under standard tyres. All lengths in metres.
    zf zr axles, ht half track, wr tyre radius, f t nose and tail, hw half width, si sill, be belt, ho bonnet height [nose, cowl], co base and ws top of the windscreen, ro roof, rb rear glass [base, top],
    tu lean of the side glass, r corner radius, ex squareness of the arches, fw how far the arches stand out, sp pillars behind each side window, prof how the door skin leans in by height, nose the same for the front, nc how round the front is seen from above */
 /* true size: 4985 x 1980 x 1945 mm, wheelbase 2850. The outline is what parts, cabin and collisions go by; the panels themselves are in 83-cast */
 const CARS={shonkhor:{mn:'LIND 300 S',en:'LIND 300 S',c:'V6 дизель, үйлдвэрийн төрх',ce:'V6 diesel, factory look',zf:-1.45,zr:1.40,ht:.822,wr:.40,f:-2.4925,t:2.4925,hw:.955,si:.40,be:1.335,ho:[1.20,1.345],co:-.95,ws:-.40,ro:1.885,rb:[2.30,2.08],tu:.32,r:.13,ex:2.6,fb:.05,fw:.030,sp:[.25,1.09,1.80],prof:[[.30,.05],[.42,.025],[.58,.006],[.85,0],[1.0,.002],[1.10,.008],[1.20,.022],[1.28,.046],[1.34,.066]],nose:[[.30,.06],[.45,0],[.62,0],[.80,.02],[1.0,.045],[1.13,.07]],nc:.30,fc:0,dome:1,
  mass:2550,eng:'v6d',kw:225,nm:700,rl:[800,4400,2900],gr:[4.9,3.2,2.1,1.5,1.0,.75],fd:3.3,lo:2.7,vm:52,tank:110,l100:11,wade:.76,cy:.74,sus:1,lock:2,ax:'i'}};
+const CARK=['shonkhor'];
 const pnorm=(a,b,e)=>Math.pow(Math.pow(Math.abs(a),e)+Math.pow(Math.abs(b),e),1/e);
 /* piecewise straight, gently rounded */
 const pol=(p,v)=>{if(v<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(v<p[i][0]){const a=p[i-1],b=p[i];return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0])}return p[p.length-1][1]};
@@ -26,7 +27,7 @@ function bodyF(s){const{f,t,hw,si,be,co,ws,ro,rb,tu,ex,bed}=s,[h0,h1]=s.ho,arch=
   return d};
  const B=mk(0),BW=mk(.16);/* the second without the bonnet in the way, for laying the windscreen */
  /* side windows, as convex outlines in (z, y) */
- const y0=be+.036,y1=ro-.092,wins=[];if(!s.open){const fl=y=>co+.20+(y-be)*ws1/wsy,rl=y=>rb[0]-.12-(y-be)*rs/wsy;let z0=null;s.sp.forEach((z,i)=>{const last=i===s.sp.length-1,a0=i?[z0+.045,z0+.045]:[fl(y0),fl(y1)],e=last&&!bed?[Math.min(z,rl(y0)),Math.min(z-.02,rl(y1))]:[z-.045,z-.045];wins.push([[a0[0],y0],[e[0],y0],[e[1],y1],[a0[1],y1]]);z0=z})}
+ const y0=be+.036,y1=ro-.092,wins=s.wn?[...s.wn]:[];if(!s.open&&!s.wn){const fl=y=>co+.20+(y-be)*ws1/wsy,rl=y=>rb[0]-.12-(y-be)*rs/wsy;let z0=null;s.sp.forEach((z,i)=>{const last=i===s.sp.length-1,a0=i?[z0+.045,z0+.045]:[fl(y0),fl(y1)],e=last&&!bed?[Math.min(z,rl(y0)),Math.min(z-.02,rl(y1))]:[z-.045,z-.045];wins.push([[a0[0],y0],[e[0],y0],[e[1],y1],[a0[1],y1]]);z0=z})}
  const planes=wins.map(p=>p.map((a,i)=>{const b=p[(i+1)%4],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return[dy/l,-dx/l,-(a[0]*dy-a[1]*dx)/l]}));
  const wy0=be+.045,wy1=ro-.075-s.r*.30,fw0=hw-in0-.075-s.r*.42,fw1=hw-in0-(ro-be)*tu-.080-s.r*.42;
  const F=(x,y,z)=>{let d=B(x,y,z);if(d>.30)return d;const a=Math.abs(x);
