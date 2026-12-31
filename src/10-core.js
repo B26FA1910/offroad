@@ -14,7 +14,7 @@ delete SET.num;if(SET.tod==='flow'){SET.tod='gold';SET.cyc=24}if(SET.wx==='auto'
 for(const[k,L]of[['season',['winter','spring','summer','autumn']],['gbox',['auto','man']],['lang',['mn','en']]])if(!L.includes(SET[k]))SET[k]=L[k==='season'?2:0];
 /* the driver's own: money, cars and what is bolted to them. Every world keeps what was found there and where the car stands */
 const HOMES={mongol:'ub',gobi:'dz',taiga:'khatgal',altai:'ulgii',free:'base'};if(!Object.hasOwn(HOMES,SET.map))SET.map='mongol';const WK=()=>SET.map==='free'?String(SET.seed):SET.map;
-const NEWP=()=>({found:{[HOMES[SET.map]]:1},round:{},pk:{},ob:{},km:0,car:null,job:null}),NEWG=()=>({v:2,money:300000,jobs:0,km:0,cid:'huleg',cars:{}});
+const NEWP=()=>({found:{[HOMES[SET.map]]:1},round:{},pk:{},ob:{},km:0,car:null,job:null}),NEWG=()=>({v:2,money:300000,jobs:0,km:0,cid:'shonkhor',cars:{}});
 if(SET.g?.v!==2){let m=0,j=0;for(const k in SET.worlds){const w=SET.worlds[k];m+=(+w.money||0)*100;j+=w.jobs|0;SET.worlds[k]={...NEWP(),found:w.found||{base:1},round:w.round||{},km:+w.km||0}}SET.g={...NEWG(),jobs:j};SET.g.money+=Math.min(3e6,m)}
 /* cars from before the trail kit existed get it now; what was bought stays bought */
 if(SET.g.kit!==3){SET.g.kit=3;for(const k in SET.g.cars){const c=SET.g.cars[k];if(c?.cf){const u=c.cf.up||{};c.old={fb:Math.min(2,u.bump|0),sd:u.slid?1:0,rf:u.tent?4:u.rack?1:0,lt:u.light?1:0};c.cf={id:c.cf.id,col:c.cf.col,up:{winch:u.winch|0,snork:u.snork|0,lift:u.lift|0,lock:u.lock|0,eng:u.eng|0,boards:u.boards|0,cans:u.cans|0}};c.fresh=1}}SET.cam=1}
