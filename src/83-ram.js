@@ -805,7 +805,7 @@ function ramInto(S0,S1,cf){const O=ramO(cf),B=RAM.buildCar(2.2,0,O),ao=[];ramPou
  return ao}
 const ramBolt=(S0,cf)=>ramPour(S0,null,RAM.buildKit(2.2,ramO(cf)),-1,cf);
 /* its own wheel, worn with the bead-lock rim: the ring takes the rim colour */
-const ramWheel=(bk,mud)=>once('ramWheel'+bk+mud,()=>{const B=RAM.buildWheel(2,mud),S0=new Skin(),ao=[],c0=RAMM.caliper[1];RAMM.caliper[1]=['#3b2320','#c2261d','#e0a312','#c2261d'][bk];ramPour(S0,ao,B,1,{lc:'#ffffff'});RAMM.caliper[1]=c0;return S0.geoA(ao)});
+const ramWheel=(bk,mud,ice)=>once('ramWheel'+bk+mud+!!ice,()=>{const B=RAM.buildWheel(2,mud),S0=new Skin(),ao=[],c0=RAMM.caliper[1];RAMM.caliper[1]=['#3b2320','#c2261d','#e0a312','#c2261d'][bk];ramPour(S0,ao,B,1,{lc:'#ffffff'});RAMM.caliper[1]=c0;if(ice)studs(S0,ao,.4445+mud,.199);return S0.geoA(ao)});
 const ramHood=(x,z)=>RAM.hood(x,-z);
 /* raised air intake: along the wing, up the pillar, the head above the roof line */
 function ramSnork(E){const{m,bolt}=E,k='#17191b',q=-1;castSweep(m,castBetween([[1.030,1.205,-1.640,.040,.014],[1.042,1.215,-1.580,.076,.040],[1.050,1.235,-1.480,.096,.060],[1.052,1.275,-1.350,.102,.068],[1.040,1.375,-1.235,.096,.066],[1.005,1.500,-1.135,.086,.058],[.930,1.680,-.965,.076,.052],[.862,1.850,-.790,.070,.050],[.830,1.985,-.660,.064,.050],[.822,2.060,-.615,.058,.050]],5),q,k,18);castSweep(m,castBetween([[1.106,1.235,-1.500,.010,.006],[1.122,1.270,-1.360,.016,.008],[1.108,1.375,-1.250,.014,.008]],4),q,'#202326',8);

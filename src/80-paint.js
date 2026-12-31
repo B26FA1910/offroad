@@ -1,17 +1,24 @@
 /* ================= What a vehicle can wear, and the surfaces it is made of ================= */
 /* the garage lists. Everything bolted on can be seen on the car and felt on the trail */
-const RIMS=['wagon','steel','lock','six','mesh','turbo','multi'],TYRES={at:{r:0,w:0},mt:{r:.020,w:.018},claw:{r:.040,w:.026},ice:{r:0,w:-.005},big:{r:.080,w:.045}};
-const PAINTS=['#1d4a37','#c94a12','#a5161b','#1b4fa8','#d9dcdc','#e0a312','#23292f','#5a3391','#66703f','#b79f74','#7d8790','#101316','#1597a5','#6d2a1c','#3e5c74','#8b8f5a'],RIMC=['#b9a577','#c9ced3','#15181c','#8a6a34','#e8ebea','#9c1b1b','#5a5f66','#6b7a3a'];
+const RIMS=['wagon','steel','lock','six','mesh','turbo','multi'],TYRES={at:{r:0,w:0},mt:{r:.020,w:.018},claw:{r:.040,w:.026},ice:{r:.020,w:.018},big:{r:.080,w:.045}};
+/* by family: white to black, red, orange and yellow, green, blue, violet and pink, earth */
+const PAINTS=['#ffffff','#f3f1ea','#d9dcdc','#a9afb4','#7d8790','#5f6060','#3a3f45','#23292f','#101316',
+ '#ff2b2b','#c4121a','#a5161b','#7a0f16','#4a0d14','#ff6a13','#e2541c','#c94a12','#ffc21f','#e0a312','#fff04a',
+ '#b8f03a','#4fd13a','#1f9a4a','#1d6b45','#1d4a37','#12291f','#66703f','#8b8f5a','#7ff0d0','#1597a5','#0d5a66',
+ '#7fc4e8','#2f8fe6','#1b4fa8','#123a7d','#0f1a33','#3e5c74','#a98be0','#7a3fd1','#5a3391','#2e1a4d','#ff5fa8','#d81b72','#f2b6c6',
+ '#e8ddc4','#b79f74','#a8792f','#8a5a2b','#6d2a1c','#3b261b'],RIMC=['#b9a577','#c9ced3','#15181c','#8a6a34','#e8ebea','#9c1b1b','#5a5f66','#6b7a3a','#d99a1e','#e2541c','#1b4fa8','#1597a5','#4fd13a','#7a3fd1','#d81b72','#ffc21f'];
+/* what the coat is: how rough it is, how much of a mirror, how much flake is in it, and its trick: 1 pearl, 2 changes with the angle, 3 woven carbon */
+const FINS={gloss:[0,0,0,0],matte:[1,0,0,0],satin:[.55,0,0,0],metal:[0,.20,1,0],pearl:[0,.05,.35,1],cham:[0,.16,.30,2],chrome:[0,1,0,0],steel:[.55,.80,0,0],carbon:[0,0,0,3]};
 /* bolt-on parts by place: which styles there are and what they cost */
 /* what only changes the looks costs next to nothing; what helps the car has a price */
 const PARTS={fb:[0,9e4,12e4,8e4,1e5],rb:[0,7e4,8e4,9e4],rf:[0,8e3,12e3,18e3,15e4],lt:[0,8e4,9e4,4e4,14e4],hd:[0,5e4,8e3,4e3],fl:[0,6e3,9e3],sd:[0,12e4,9e4],gl:[0,3e3,3e3,4e3,4e3]},PK=Object.keys(PARTS);
-const NEWC=(id='shonkhor')=>({id,col:PAINTS[0],col2:PAINTS[4],wrap:'none',stk:1,rim:'steel',rimc:RIMC[2],tyre:'mt',kc:'#14171a',lc:'#fff1cf',fb:0,rb:0,rf:0,lt:0,hd:0,fl:0,sd:0,gl:1,up:{}});
+const NEWC=(id='shonkhor')=>({id,col:'#1d4a37',col2:'#d9dcdc',fin:'gloss',wrap:'none',stk:1,rim:'steel',rimc:RIMC[2],tyre:'mt',kc:'#14171a',lc:'#fff1cf',fb:0,rb:0,rf:0,lt:0,hd:0,fl:0,sd:0,gl:1,up:{}});
 const H3=`float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n3d(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
 /* flags: 0 rubber, plastic, painted steel  1 paint  2 second colour or rim  3 black glass  4 tail lamp  5 lamp  6 bright metal  7 amber  8 powder-coated kit
    vA: how much open sky the spot sees, how sharp the edge is. uGe [axle height, front axle, rear axle, arch radius], uFl [squareness, start of the flare, black or painted], uDn dents [place, depth] */
-KIND.car={decl:'uniform float uNight,uWet,uS,uBrk,uHd,uRv,uCoz,uWr,uLo;uniform vec3 uPnt,uStr,uDirt,uFl,uKit;uniform vec4 uGe;uniform vec2 uSag;uniform sampler2D uDt,uLv,uWe;varying vec3 vO,vN;varying float vP,vDn;varying vec2 vA;\n'+H3+`
+KIND.car={decl:'uniform float uNight,uWet,uS,uBrk,uHd,uRv,uCoz,uWr,uLo;uniform vec3 uPnt,uStr,uDirt,uFl,uKit;uniform vec4 uGe,uFin;uniform vec2 uSag;uniform sampler2D uDt,uLv,uWe;varying vec3 vO,vN;varying float vP,vDn;varying vec2 vA;\n'+H3+`
  /* the wear picture laid on from three sides */
  vec4 wear(vec3 p,vec3 n,float k){vec3 w=max(abs(n)-.28,0.);w*=w;w/=w.x+w.y+w.z+1e-4;vec4 a=texture2D(uWe,p.zy*vec2(k,-k)),b=texture2D(uWe,p.xz*k+.37),c=texture2D(uWe,p.xy*vec2(k,-k)+.61);b.b=0.;return a*w.x+b*w.y+c*w.z;}
 `,
@@ -25,6 +32,12 @@ KIND.car={decl:'uniform float uNight,uWet,uS,uBrk,uHd,uRv,uCoz,uWr,uLo;uniform v
   else if(vN.z<-.30){q=vec2((vO.x+1.)*365.,1534.-vO.y*365.);l=vec2(-9.);}else if(vN.z>.30){q=vec2((vO.x+3.)*365.,1534.-vO.y*365.);l=vec2((vO.x+1.)*360.,(1.26-vO.y)*360.+1874.);if(l.y<1874.)l=vec2(-9.);}else{q=vec2((vO.z+2.8)*365.,(2.25-vO.y)*365.);l=vec2(-9.);}
   float ld=log2(max(length(dFdx(vO)),length(dFdy(vO)))*365.+.001)-.3;vec3 d=textureLod(uDt,q*px,ld).rgb;gapN=(textureLod(uDt,(q+vec2(0.,1.6))*px,ld).r-textureLod(uDt,(q-vec2(0.,1.6))*px,ld).r)*(1.-smoothstep(.5,2.5,ld));
   diffuseColor.rgb=mix(diffuseColor.rgb,uStr,smoothstep(.35,.65,d.g));
+  if(uFin.z+uFin.w>0.){vec3 c0=diffuseColor.rgb;float nv=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),lm=dot(c0,vec3(.3,.55,.15));
+   /* flake lies flat in the coat: bright towards the eye, deep where the panel turns away */c0*=mix(1.,mix(.50,1.22,nv*nv),uFin.z);
+   if(uFin.w>.5&&uFin.w<1.5)c0=mix(c0,c0*.6+(.10+lm*.55)*(.62+.38*cos(6.283*(nv*.85+vec3(.0,.33,.67)))),.55*(1.-.55*nv));
+   else if(uFin.w>1.5&&uFin.w<2.5){/* the colour runs round the wheel as the angle changes, starting from the paint chosen */float ph=atan(1.732*(c0.g-c0.b),2.*c0.r-c0.g-c0.b+1e-4)/6.283;vec3 k=.5+.5*cos(6.283*(ph+(1.-nv)*.95-vec3(0.,.333,.667)));c0=mix(c0*.35,k*k*mix(.16,.62,smoothstep(0.,.5,lm)),.86);}
+   else if(uFin.w>2.5){/* two over, two under */vec2 q9=(aN.x>.60?vO.zy:vN.y>.55?vO.xz:vO.xy)*95.;float wd=max(length(dFdx(q9)),length(dFdy(q9))),k9=1.-smoothstep(.35,1.1,wd);vec2 i9=floor(q9),f9=fract(q9)-.5;float up=step(mod(i9.x+i9.y,4.),1.5),s9=up>.5?f9.y:f9.x;c0=(vec3(.016,.017,.019)+c0*.13)*mix(1.,mix(.42,1.75,up)*(1.15-1.5*s9*s9),k9);}
+   diffuseColor.rgb=c0;}
   /* edges knocked down to the primer, fine lines left by branches along the flanks */
   float ch=smoothstep(.72,.80,W1.r*.34+g1*.22+vA.y*.52*uWr)*uWr,sc=smoothstep(.74,.92,g2)*smoothstep(.40,.72,g3)*step(.6,aN.x)*uWr;
   if(l.x>=0.&&uLo>0.){vec4 L=textureLod(uLv,l/2048.,ld+uLo-1.);diffuseColor.rgb=mix(diffuseColor.rgb,pow(L.rgb/max(L.a,.004),vec3(2.2)),L.a*(1.-d.b)*(1.-.9*ch)*(aN.x>.60?smoothstep(.62,.74,aN.x):1.));}
@@ -65,16 +78,24 @@ KIND.car={decl:'uniform float uNight,uWet,uS,uBrk,uHd,uRv,uCoz,uWr,uLo;uniform v
   float am=uS*(.06+.62*lo+.50*sp+.62*bk+.46*up9+.30*(1.-vA.x)),n9=g1*.44+g3*.42+W1.r*.20;cake=smoothstep(.80,1.02,n9+am*.60);frost=max(cake,clamp(am*(.16+.55*g1),0.,.62));frost*=1.-(is4+is5+is7+is3)*.45;hgt=cake*(.6+.8*g1);}
  #endif
  vec3 dc=mix(mix(dry*mix(.82,1.12,g1),wetC,wetM),uDirt*mix(.86,1.12,g1),uSno);diffuseColor.rgb=mix(diffuseColor.rgb,dc*mix(.6,1.,vA.x),frost);}
- specularStrengthK=(is1*.010+is3*.010+is6*.20+is8*.030+is2*.02+.012*(1.-is1)*(1.-is3)*(1.-is6))*(1.-frost)*mix(.25,1.,vA.x)*(1.-.5*uNight);`,
+ specularStrengthK=(is1*.010*(1.-.7*uFin.x)+is3*.010+is6*.20+is8*.030+is2*.02+.012*(1.-is1)*(1.-is3)*(1.-is6))*(1.-frost)*mix(.25,1.,vA.x)*(1.-.5*uNight);`,
  normal:`{float a=g2-.5;/* dirt stands up from the paint: its own height gives the relief */vec3 sx9=dFdx(vViewPosition),sy9=dFdy(vViewPosition);vec3 c1=cross(sy9,normal),c2=cross(normal,sx9);float dt9=dot(sx9,c1),h9=hgt*.0065+rust*g1*.003;vec3 gr9=sign(dt9)*(dFdx(h9)*c1+dFdy(h9)*c2);normal=normalize(abs(dt9)*normal+gr9*smoothstep(26.,6.,vFogDepth));
  normal=normalize(normal+frost*.16*vec3(a,g1-.5,a*.5)+(is8*.07+rust*.2)*vec3(a,g1-.5,.5-g2)+isP*.013*vec3(g3-.5,W2.a-.4,g1-.5)+vDn*1.1*vec3(n3d(vO*8.)-.5,n3d(vO*8.+5.)-.5,n3d(vO*8.+11.)-.5)+vec3(0.,gapN*.9,0.));
  if(is5>.5){vec2 c=vO.xy*vec2(74.,30.);normal=normalize(normal+.42*vec3(fract(c.x)-.5,(fract(c.y)-.5)*.6,0.));}if(is4>.5)normal=normalize(normal+.5*vec3(sin(vO.x*420.),sin(vO.y*420.),0.));}`,
  out:`{vec3 V=normalize(vViewPosition),Rv=reflect(-V,normal),Rw=normalize((vec4(Rv,0.)*viewMatrix).xyz);vec3 wp=cameraPosition+vFogD;float fr=pow(1.-max(dot(V,normal),0.),5.);
  /* what a car mirrors: sky, a dark line of hills and trees, the ground it stands on */
- vec2 tq=vec2(atan(Rw.z,Rw.x)*.55+dot(wp.xz,vec2(.006,.004)),.3);float tn9=texture2D(uN,tq).b,tl=.05+.15*tn9+.05*texture2D(uN,tq*vec2(6.,1.)+.4).b;vec3 en=envL(vec3(Rw.x,max(Rw.y,.02),Rw.z)),gd=mix(uS1*uS1*.10,uS1*uS1*.42+gLit*.03,uSno);gd=mix(uDirt*(gLit*.42+uS1*uS1*.60)+vec3(.02)*gLit,gd,uSno);en=mix(uS1*uS1*mix(vec3(.10,.115,.085),vec3(.24,.27,.27),smoothstep(.45,.75,tn9)),en,smoothstep(tl-.02,tl+.02,Rw.y));en=mix(gd,en,smoothstep(-.06,.03,Rw.y));
- float ff=1.-frost*(1.-.75*is9),rf=(is9*.94+is1*(.042+.90*fr)+is3*(.06+.90*fr)+(is4+is7)*(.05+.6*fr)+is6*(.42+.5*fr)+is8*(.018+.22*fr)+(1.-min(1.,is1+is3+is4+is5+is6+is7+is8+is9))*(.012+.14*fr))*ff*mix(.15,1.,vA.x);en=mix(en,en*diffuseColor.rgb*1.5,is6);outgoingLight=mix(outgoingLight,en*mix(mix(.35,1.,gAO),1.,is9),rf);
+ vec2 tq=vec2(atan(Rw.z,Rw.x)*.55+dot(wp.xz,vec2(.006,.004)),.3);float tn9=texture2D(uN,tq).b,tl=.05+.15*tn9+.05*texture2D(uN,tq*vec2(6.,1.)+.4).b;vec3 en=envL(vec3(Rw.x,max(Rw.y,.02),Rw.z)),gd=mix(uS1*uS1*.10,uS1*uS1*.42+gLit*.03,uSno);gd=mix(uDirt*(gLit*.42+uS1*uS1*.60)+vec3(.02)*gLit,gd,uSno);/* a mirror shows the ground out in the light, not the shade on itself */gd=mix(gd,uS1*uS1*mix(uDirt*1.7+.02,vec3(.45),uSno),is1*uFin.y);en=mix(uS1*uS1*mix(vec3(.10,.115,.085),vec3(.24,.27,.27),smoothstep(.45,.75,tn9)),en,smoothstep(tl-.02,tl+.02,Rw.y));en=mix(gd,en,smoothstep(-.06,.03,Rw.y));
+ float ff=1.-frost*(1.-.75*is9),rf=(is9*.94+is1*mix((.042+.90*fr)*(1.-.80*uFin.x),.80+.18*fr,uFin.y)+is3*(.06+.90*fr)+(is4+is7)*(.05+.6*fr)+is6*(.42+.5*fr)+is8*(.018+.22*fr)+(1.-min(1.,is1+is3+is4+is5+is6+is7+is8+is9))*(.012+.14*fr))*ff*mix(.15,1.,vA.x);en=mix(en,en*diffuseColor.rgb*1.5,is6);
+ #ifndef WHEEL
+ if(is1>.01&&uFin.x+uFin.y>0.){/* a rough coat smears what it mirrors; metal tints it */vec3 sm9=mix(gd,uS1*uS1*.62+gLit*.02,smoothstep(-.9,.8,(vec4(normal,0.)*viewMatrix).y));vec3 e9=mix(en,sm9,uFin.x);e9*=mix(vec3(1.),min(diffuseColor.rgb*1.12+.03,vec3(1.)),smoothstep(0.,.35,uFin.y)*(1.-.8*fr));en=mix(en,e9,is1);}
+ #endif
+outgoingLight=mix(outgoingLight,en*mix(mix(.35,1.,gAO),1.,is9),rf);
  /* the sun in the lacquer: a small hard point, a faint ring of polish marks around it, and the colour glowing beneath */
- {float rd=max(dot(Rv,gDir),0.),F=.042+.95*fr,g9=(is1+is3)*ff;outgoingLight+=gLit*g9*(F*(pow(rd,1300.)*15.+pow(rd,190.)*.75)+.0);outgoingLight+=gLit*diffuseColor.rgb*(is1*ff*pow(rd,11.)*.085);outgoingLight+=gLit*wetM*frost*uWet*.05*pow(rd,60.);}
+ {float rd=max(dot(Rv,gDir),0.),F=.042+.95*fr,g9=(is1*(1.-uFin.x)*(1.-uFin.x)+is3)*ff;outgoingLight+=gLit*g9*(F*(pow(rd,1300.)*15.+pow(rd,190.)*.75)+.0);outgoingLight+=gLit*diffuseColor.rgb*(is1*ff*pow(rd,11.)*.085)*(1.-.6*uFin.x);outgoingLight+=gLit*wetM*frost*uWet*.05*pow(rd,60.);}
+ #ifndef WHEEL
+ if(is1>.01){float rd=max(dot(Rv,gDir),0.);outgoingLight+=gLit*is1*ff*uFin.x*(diffuseColor.rgb*.7+.05)*pow(rd,7.)*mix(.06,.18,uFin.y);
+  if(uFin.z>0.){/* single flakes catch the light; a cell is never smaller than a dot of the screen */float px9=max(length(dFdx(vO)),length(dFdy(vO))),ce=max(.0008,exp2(floor(log2(px9*1.2+1e-6)))),h9=h3(floor(vO/ce)),k9=smoothstep(.72,1.,h9)*uFin.z*is1*ff*(1.-smoothstep(.003,.014,px9));outgoingLight+=(gLit*(.05+.40*pow(rd,5.))+uS1*uS1*.07)*k9*(diffuseColor.rgb+.08);}}
+ #endif
  float ok=1.-smoothstep(.25,.5,vDn);
  /* a lamp is a reflector behind glass: it mirrors the world until it is lit */
  if(is5>.5){float cr=.5+.5*sin(vO.x*230.)*sin(vO.y*170.+vO.x*60.);vec3 bowl=en*mix(.30,1.,cr)*.80+uS1*.02+gLit*.035;outgoingLight=mix(mix(bowl,diffuseColor.rgb*.25,.10)*(.45+.55*diffuseColor.rgb),outgoingLight,frost)+diffuseColor.rgb*ok*(vO.z>.6&&vO.y<uGe.x*3.2?uRv:uHd)*2.9*(1.-frost*.6);outgoingLight+=gLit*.05*pow(max(dot(Rv,gDir),0.),60.);}
@@ -101,7 +122,7 @@ const glassM=u=>fx(new T.MeshPhongMaterial({color:'#000',transparent:true,depthW
 
 /* ================= Liveries: designs and sponsors of our own invention, drawn flat and laid on the body ================= */
 /* 2048 square at 360 dots a metre: left side, right side, bonnet and roof from above, tail */
-const WRAPS=['none','trail','raid','topo','horse','retro','camo','peak','band','two','flame','check','digi','wave','sun','star','spot','rally','help'],SPON=[['БАРТАА 4×4','#f4f1e6','#b5191d'],['ШУУРГА ТОС','#ffd21f','#111417'],['ЧОНО WINCH','#101316','#ff7a1a'],['ХАДАН ДУГУЙ','#d8dde0','#12161a'],['ТАЛ ТҮЛШ','#1f7d3f','#ffffff'],['УУЛЫН ЖИМ','#1c4f96','#ffffff'],['ШАВАР КЛУБ','#6b4526','#ffe9c4'],['ОДОН ГЭРЭЛ','#0f1216','#ffe25a'],['БҮРГЭД РАДИО','#b5191d','#ffffff'],['СОЁО SHOCKS','#f4f1e6','#1c4f96']];
+const WRAPS=['none','trail','raid','topo','horse','retro','camo','peak','band','two','flame','check','digi','wave','sun','star','spot','rally','help','fade','tiger','hex','bolt'],SPON=[['БАРТАА 4×4','#f4f1e6','#b5191d'],['ШУУРГА ТОС','#ffd21f','#111417'],['ЧОНО WINCH','#101316','#ff7a1a'],['ХАДАН ДУГУЙ','#d8dde0','#12161a'],['ТАЛ ТҮЛШ','#1f7d3f','#ffffff'],['УУЛЫН ЖИМ','#1c4f96','#ffffff'],['ШАВАР КЛУБ','#6b4526','#ffe9c4'],['ОДОН ГЭРЭЛ','#0f1216','#ffe25a'],['БҮРГЭД РАДИО','#b5191d','#ffffff'],['СОЁО SHOCKS','#f4f1e6','#1c4f96']];
 const LVK=360;
 function liveryTex(s,cf,own){const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d'),{f,t,be,si,co,ws,ro,rb,zf,zr,bed,hw}=s,w=cf.wrap,A=cf.col2,I1='#0f1215',WH='#f3f1ea',F=(z,i=1)=>`${i?'italic ':''}900 ${z}px Inter,"Arial Black",Helvetica,Arial,sans-serif`;g.lineJoin='round';
  const cabR=bed?rb[0]:t,box=(k,sg)=>{g.setTransform(1,0,0,1,0,0);g.save();g.beginPath();g.rect(0,k*576,2048,576);g.clip();g.setTransform(LVK,0,0,-LVK,2.8*LVK,1.95*LVK+k*576);D(sg);g.restore()};
@@ -134,6 +155,17 @@ function liveryTex(s,cf,own){const c=document.createElement('canvas');c.width=c.
  if(w==='spot')D=()=>{const r=rng(29);for(let i=0;i<170;i++){const z=lerp(f,t,r()),y=lerp(si-.05,ro,r()),q=.035+r()*.035,a0=r()*6;g.strokeStyle=g.fillStyle=A;g.lineWidth=q*.62;for(let k=0;k<3;k++){g.beginPath();g.arc(z,y,q*1.25,a0+k*2.1,a0+k*2.1+1.35);g.stroke()}g.fillStyle='#8a5a22';g.globalAlpha=.45;g.beginPath();g.arc(z,y,q*.9,0,7);g.fill();g.globalAlpha=1}};
  if(w==='rally')D=sg=>{const nb=cf.col==='#1b4fa8'?'21':'47';P([[f-.1,si+.02],[t+.1,si+.02],[t+.1,si+.20],[mid+.4,si+.20],[mid-.1,be-.06],[f-.1,be-.06]],A);P([[f-.1,be-.045],[mid-.06,be-.045],[mid+.45,si+.225],[t+.1,si+.225],[t+.1,si+.245],[mid+.47,si+.245],[mid-.05,be-.02],[f-.1,be-.02]],'#c9281f');const z=lerp(D0,D1,.46),y=lerp(yl,yh,.52);g.fillStyle='#fff';g.beginPath();g.arc(z,y,.225,0,7);g.fill();g.strokeStyle=I1;g.lineWidth=.014;g.stroke();word(sg,nb,z,y,.27,I1,.36);word(sg,'МОНГОЛ РАЛЛИ',lerp(D0,D1,.82),be-.13,.065,I1,.62)};
  if(w==='help')D=sg=>{for(let i=0;i<40;i++){const z=f-.3+i*.17;if(i%2)P([[z,si+.02],[z+.17,si+.02],[z+.30,si+.17],[z+.13,si+.17]],I1);else P([[z,si+.02],[z+.17,si+.02],[z+.30,si+.17],[z+.13,si+.17]],A)}word(sg,'ЗАМЫН ТУСЛАМЖ',mid,be-.28,.15,I1,(D1-D0)*.9);word(sg,'түлш, дугуй, winch',mid,be-.42,.065,A,(D1-D0)*.8)};
+
+ /* the second colour comes up out of the first, towards the tail */
+ const fadeG=()=>{const q=g.createLinearGradient(lerp(f,t,.10),0,lerp(f,t,.92),0);q.addColorStop(0,A+'00');q.addColorStop(.45,A+'80');q.addColorStop(1,A);return q},
+ /* claw-shaped stripes from both edges, y0 and y1, meeting in the middle */
+  tiger=(y0,y1,sd)=>{const r=rng(sd),h=y1-y0;g.fillStyle=A;for(let z=f-.1;z<t+.2;z+=.115+r()*.05)for(const e of[0,1]){const b=e?y1:y0,s=e?-1:1,l=h*(.34+r()*.26),w9=.030+r()*.022,k=(r()-.35)*.26;g.beginPath();g.moveTo(z-w9,b-s*.02);g.bezierCurveTo(z-w9*.7+k*.1,b+s*l*.35,z+k*.5-w9*.4,b+s*l*.7,z+k,b+s*l);g.bezierCurveTo(z+k*.55+w9*.6,b+s*l*.62,z+w9*.9+k*.2,b+s*l*.3,z+w9,b-s*.02);g.fill()}},
+ /* honeycomb, cells filling up towards the tail */
+  hexes=(y0,y1,sd)=>{const r=rng(sd),q=.062,dx=q*1.5,dy=q*1.7321;for(let i=0;f-.1+i*dx<t+.2;i++)for(let j=-1;y0+j*dy<y1+dy;j++){const z=f-.1+i*dx,y=y0+(j+(i&1)*.5)*dy,k=(z-f)/(t-f);if(r()>k*1.25+.05)continue;g.globalAlpha=r()<.3?.55:1;g.fillStyle=A;g.beginPath();for(let a=0;a<6;a++)g.lineTo(z+Math.cos(a*Math.PI/3)*q*.90,y+Math.sin(a*Math.PI/3)*q*.90);g.closePath();g.fill()}g.globalAlpha=1};
+ if(w==='fade')D=()=>{g.fillStyle=fadeG();g.fillRect(f-.3,0,t-f+.6,2.2)};
+ if(w==='tiger')D=()=>{tiger(si-.02,be+.02,51);tiger(be+.04,ro+.02,53)};
+ if(w==='hex')D=()=>hexes(si-.1,ro+.1,57);
+ if(w==='bolt')D=()=>{const y=lerp(si,be,.52),Z=[[f-.2,.22],[lerp(f,t,.20),.13],[lerp(f,t,.17),-.02],[lerp(f,t,.46),.09],[lerp(f,t,.42),-.09],[lerp(f,t,.74),.04],[lerp(f,t,.70),-.13],[t+.2,-.04]],B9=[[t+.2,-.09],[lerp(f,t,.67),-.23],[lerp(f,t,.705),-.05],[lerp(f,t,.39),-.20],[lerp(f,t,.425),.0],[lerp(f,t,.13),-.13],[lerp(f,t,.165),.05],[f-.2,.06]],Q=(e,k)=>{P([...Z.map(([a,b])=>[a,y+b+e]),...B9.map(([a,b])=>[a,y+b-e])],k)};Q(.030,I1);Q(.012,A);ln(Z.map(([a,b])=>[a,y+b]),WH,.010)};
  const D1x=D;D=sg=>{D1x(sg);const n=cf.stk;if(!n)return;const u=(z,y,i,wd=.34,h=.072)=>tag(sg,i,z,y,wd,h);
   /* front wing, behind the rear arch, along the gutter */u(zf+.02,be-.075,0,.44,.080);if(bed){u((cabR+zr)/2-.1,be-.09,4,.46,.085)}else u(zr+.05,be-.075,4,.46,.085);if(n>1){if(w!=='raid'){u(D0+.20,yh-.10,1,.32,.07);u(D0+.20,yh-.18,6,.32,.07);u(D0+.20,yh-.26,8,.32,.07)}u(t-.30,be-.20,5,.36,.07);u(t-.30,be-.28,9,.36,.07);if(!bed&&!s.open)word(sg,'MONGOL TRAIL SERIES',(ws+rb[1])/2+.1,ro-.045,.050,WH)}};
  box(0,1);box(1,-1);
@@ -142,6 +174,7 @@ function liveryTex(s,cf,own){const c=document.createElement('canvas');c.width=c.
  if(cf.hd===3||w==='trail'||w==='raid')P([[bz0,-hw*.52],[bz1,-hw*.66],[bz1,hw*.66],[bz0,hw*.52]],'#111417');if(w==='raid'){P([[bz1-.02,-hw*.66],[bz1+.10,-hw*.66],[bz1+.10,hw*.66],[bz1-.02,hw*.66]],A);U('ГОВЬ',lerp(bz0,bz1,.55),0,.24,A,.95)}if(w==='trail'){U('БАРТАА',lerp(bz0,bz1,.45),0,.17,'#ffc21f',.95);U('4×4',lerp(bz0,bz1,.80),0,.13,WH,.5)}
  if(w==='camo'){const r=rng(5),K=[A,'#23271c','#7b6b46'];for(let i=0;i<90;i++){g.fillStyle=K[i%3];g.beginPath();g.ellipse(lerp(f,t,r()),(r()-.5)*2,.10+r()*.22,.05+r()*.10,r()*3,0,7);g.fill()}}if(w==='topo'){contour(f,co,-.9,.9,A,3)}if(w==='horse'){P([[f,-.20],[t,-.20],[t,.20],[f,.20]],A);meander(f,t,-.07,.14,cf.col)}if(w==='retro')['#7a1d14','#c8481a','#eda21f'].forEach((k,i)=>P([[f,-.30+i*.06],[co,-.30+i*.06],[co,-.25+i*.06],[f,-.25+i*.06]],k));
  if(w==='check'){const h=.12;for(let i=0;i<8;i++)for(let j=0;j<Math.ceil(hw*2/h);j++)if((i+j)%2)P([[bz0+i*h,-hw+j*h],[bz0+(i+1)*h,-hw+j*h],[bz0+(i+1)*h,-hw+(j+1)*h],[bz0+i*h,-hw+(j+1)*h]],A)}if(w==='rally'){P([[f,-.16],[t,-.16],[t,.16],[f,.16]],A);U(cf.col==='#1b4fa8'?'21':'47',lerp(bz0,bz1,.5),0,.34,WH,.7)}if(w==='flame'){for(const[k,l,q]of[[A,.95,.62],['#ffb02a',.68,.46],['#fff0b0',.40,.30]]){g.fillStyle=k;g.beginPath();g.moveTo(f-.1,-hw);for(let i=0;i<7;i++){const x0=-hw+i*hw*2/7,x1=-hw+(i+1)*hw*2/7,e=(bz1-f)*l*(i%2?.72:1);g.bezierCurveTo(f+e*.5,x0+.02,f+e*.6,(x0+x1)/2-.03,f+e,(x0+x1)/2);g.bezierCurveTo(f+e*.6,(x0+x1)/2+.03,f+e*.4,x1-.04,f+e*.16,x1)}g.lineTo(f-.1,hw);g.fill()}}if(w==='digi'){const r=rng(37),K=[A,'#1c2118','#a49a78'],q=.06;for(let i=0;i<260;i++){g.fillStyle=K[i%3];const z=f+Math.floor(r()*(t-f)/q)*q,x=-1+Math.floor(r()*2/q)*q;for(let a=0;a<4;a++)g.fillRect(z+Math.floor(r()*4-1)*q,x+Math.floor(r()*3-1)*q,q*(1+Math.floor(r()*3)),q)}}if(w==='spot'){const r=rng(41);for(let i=0;i<150;i++){const z=lerp(f,t,r()),x=(r()-.5)*2,q=.04+r()*.035,a0=r()*6;g.strokeStyle=A;g.lineWidth=q*.62;for(let k=0;k<3;k++){g.beginPath();g.arc(z,x,q*1.25,a0+k*2.1,a0+k*2.1+1.35);g.stroke()}}}if(w==='star'){const r=rng(43);for(let i=0;i<260;i++){g.globalAlpha=.4+r()*.6;g.fillStyle=A;g.beginPath();g.arc(lerp(f,t,r()),(r()-.5)*2,.003+r()*r()*.012,0,7);g.fill()}g.globalAlpha=1}if(w==='sun'){for(let i=0;i<16;i++){const a=(i/15-.5)*2.6,e=.05;P([[bz1+.1,0],[bz1+.1-Math.cos(a-e)*3,Math.sin(a-e)*3],[bz1+.1-Math.cos(a+e)*3,Math.sin(a+e)*3]],i%2?A:A+'88')}}if(w==='help'){U('SOS',lerp(bz0,bz1,.5),0,.24,I1,.9)}
+ if(w==='fade'){g.fillStyle=fadeG();g.fillRect(f-.3,-1.2,t-f+.6,2.4)}if(w==='tiger')tiger(-hw,hw,55);if(w==='hex')hexes(-hw-.1,hw+.1,59);if(w==='bolt')P([[bz1,-.05],[lerp(bz0,bz1,.42),-.20],[lerp(bz0,bz1,.52),-.02],[bz0,.03],[lerp(bz0,bz1,.60),.20],[lerp(bz0,bz1,.50),.03]],A);
  /* tail */
  g.setTransform(LVK,0,0,LVK,LVK,1874);if(w!=='none'||cf.stk){const q=(str,x,y,h,k,mw)=>{g.save();g.translate(x,y);g.scale(.01,.01);g.font=F(h*100);g.textAlign='center';g.textBaseline='middle';g.fillStyle=k;g.fillText(str,0,0,mw*100);g.restore()};q('БАРТААТ ЗАМ',0,.30,.075,w==='trail'?'#ffc21f':cf.stk?WH:A,.8)}
  let o=c;if(!own){o=document.createElement('canvas');o.width=o.height=1024;o.getContext('2d').drawImage(c,0,0,1024,1024)}const x=new T.CanvasTexture(o);x.flipY=false;x.anisotropy=8;x.premultiplyAlpha=true;x.generateMipmaps=true;x.minFilter=T.LinearMipmapLinearFilter;x.lod=own?1:0;return x}
