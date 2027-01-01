@@ -21,7 +21,9 @@ function skyFor(h,s,fg=0){const q0=SN(),H1=dayH(h);
  let i=0;while(HOURS[i+1][0]<H1)i++;const a=HOURS[i],b=HOURS[i+1],o=mixL(LIGHT[a[1]],LIGHT[b[1]],sm(a[0],b[0],H1)),f=(H1-6.5)/12.1,day=f>0&&f<1,win=q0.sno;
  if(day){const q=f*Math.PI;o.sv=[Math.cos(q),.075+q0.el*Math.sin(q),.80*Math.sin(q)+.12];o.sp*=sm(0,.05,f)*sm(1,.95,f)}
  else{const g=(((H1-18.6)+24)%24)/11.9,q=Math.PI*(.24+.52*g);o.sv=[Math.cos(q),.52,.75*Math.sin(q)];o.sp=LIGHT.night.sp*sm(0,.08,g)*sm(1,.92,g);o.sc=LIGHT.night.sc}
- if(!win){/* bare earth takes the red of a low sun much more than snow does */{const m=(o.sc[0]+o.sc[1]+o.sc[2])/3;o.sc=o.sc.map(v=>lerp(v,m,.30))}o.h1=o.h1.map((v,j)=>v*q0.hem[j]);o.exp*=q0.ex;o.aurora*=.25;o.flakes=0;o.fog*=.80;o.sat=lerp(o.sat,.97,.55);o.ts=o.ts.map(v=>lerp(v,1,.5))}
+ if(!win){/* bare earth takes the red of a low sun much more than snow does */{const m=(o.sc[0]+o.sc[1]+o.sc[2])/3;o.sc=o.sc.map(v=>lerp(v,m,.30))}o.h1=o.h1.map((v,j)=>v*q0.hem[j]);o.exp*=q0.ex;o.aurora*=.25;o.flakes=0;o.fog*=.80;o.sat=lerp(o.sat,1.06,.62);
+ o.ts=o.ts.map(v=>lerp(v,1,.5))}
+ /* the high dry air of the steppe: while the sun stands well up, the sky is a deep clean blue, in winter hardly less */if(day){const k=(win?.48:.66)*sm(.14,.52,Math.sin(f*Math.PI)),B=[[.80,.872,.925],[.45,.665,.895],[.105,.315,.665]];for(let i=0;i<3;i++)o.sky[i]=o.sky[i].map((v,j)=>lerp(v,B[i][j],k))}
  o.day=day;o.rain=0;if(s>0){const w=mixL(LIGHT.storm,LIGHT.storm,0),k=lerp(1,.13,o.night);w.night=o.night;w.aurora=0;w.exp=lerp(w.exp,o.exp,o.night);for(const c of w.sky)for(let j=0;j<3;j++)c[j]*=k*(o.night>.5&&j===2?1.5:1)*(win?1:.74);w.hp*=lerp(1,.5,o.night);w.sp*=lerp(1,.25,o.night)*sm(0,1,o.sp);
   if(!win){w.h1=w.h1.map((v,j)=>v*q0.hem[j]);w.exp*=1.12;w.wind=9;w.sat=.88}
   if(o.night<.5&&o.day){const wm=o.sky[0];for(const c of w.sky)for(let j=0;j<3;j++)c[j]=lerp(c[j],c[j]*wm[j]/Math.max(.3,(wm[0]+wm[1]+wm[2])/3),.6)}

@@ -8,7 +8,7 @@ try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 catch(e){$('load').textContent='Three.js ачаалагдсангүй. Интернэтээ шалгаад дахин нээнэ үү. / Three.js could not be loaded.';throw e}
 
 /* ================= Settings and progress kept in this browser ================= */
-const KEY='snow-offroad-1',SET={lang:'mn',gbox:'auto',dmg:1,steer:'buttons',gas:'pedals',sens:1,gfx:'auto',unit:'kmh',sound:1,cam:1,low:0,lamp:-1,tod:'gold',hour:15.4,wx:'clear',/* minutes a whole day takes, 0 when the hour stands still; weather: 0 stays, 1 changes slowly, 2 quickly */cyc:24,wcy:1,seed:56,map:'mongol',season:'summer',worlds:{}};
+const KEY='snow-offroad-1',SET={lang:'mn',gbox:'auto',dmg:1,steer:'buttons',gas:'pedals',hud:'m',sens:1,gfx:'auto',unit:'kmh',sound:1,cam:1,low:0,lamp:-1,tod:'gold',hour:15.4,wx:'clear',/* minutes a whole day takes, 0 when the hour stands still; weather: 0 stays, 1 changes slowly, 2 quickly */cyc:24,wcy:1,seed:56,map:'mongol',season:'summer',worlds:{}};
 try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 delete SET.num;if(SET.tod==='flow'){SET.tod='gold';SET.cyc=24}if(SET.wx==='auto'){SET.wx='clear';SET.wcy=1}if(![0,6,12,24].includes(SET.cyc))SET.cyc=24;if(![0,1,2].includes(SET.wcy))SET.wcy=1;if(![-1,0,1,2].includes(SET.lamp))SET.lamp=-1;
 for(const[k,L]of[['season',['winter','spring','summer','autumn']],['gbox',['auto','man']],['lang',['mn','en']]])if(!L.includes(SET[k]))SET[k]=L[k==='season'?2:0];

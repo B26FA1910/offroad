@@ -1,0 +1,45 @@
+/* ================= Under the car: axles, arms, springs, dampers, shafts and steering, each joint where it belongs and moving with its wheel ================= */
+/* everything long is one round bar, everything that turns in a joint one ball, so that a whole underside is five drawings */
+const UBAR=(()=>{const m=new Mesher();m.geo(new T.CylinderGeometry(1,1,1,9,1),'#ffffff');return m.build(50)})(),
+ UBALL=(()=>{const m=new Mesher();m.geo(new T.SphereGeometry(1,10,7),'#ffffff');return m.build(180)})(),
+ UCOIL=(()=>{const m=new Mesher(),N=84,q=[];for(let i=0;i<=N;i++){const t=i/N,a=t*Math.PI*2*6.2,f=Math.min(1,Math.min(t,1-t)*9);q.push([Math.cos(a)*.062,.013+(t+(.5-t)*.12*(1-f))*.294,Math.sin(a)*.062])}m.geo(tubeG(q,.0098,.001,6),'#ffffff');for(const y of[0,.32])m.geo(new T.CylinderGeometry(.080,.080,.011,16).translate(0,y,0),'#8f9296');return m.build(40)})(),
+ /* cast housing of the differential: ribs, cover with its bolts, the nose toward the shaft */
+ UDIFF=(()=>{const m=new Mesher(),K='#ffffff',cy=(r0,r1,l,x,y,z,k,ax='z',n=16)=>{const q=new T.CylinderGeometry(r0,r1,l,n);if(ax==='x')q.rotateZ(Math.PI/2);if(ax==='z')q.rotateX(Math.PI/2);m.geo(q.translate(x,y,z),k)};
+  m.geo(new T.SphereGeometry(.150,20,14).scale(1.06,1,.84),K);cy(.146,.150,.040,0,0,.098,'#d2d2d2','z',22);cy(.095,.140,.035,0,0,.132,'#c4c4c4','z',22);for(let i=0;i<10;i++){const a=i/10*6.283+.2;cy(.0095,.0095,.018,Math.cos(a)*.132,Math.sin(a)*.132,.124,'#8c8c8c','z',6)}m.geo(new T.CylinderGeometry(.050,.098,.17,14).rotateX(-Math.PI/2).translate(0,.012,-.165),K);cy(.058,.058,.022,0,.012,-.258,'#b8b8b8','z',14);
+  for(const s of[1,-1]){cy(.066,.090,.090,s*.165,0,0,K,'x',14);if(s<0)m.geo(new T.CylinderGeometry(.066,.090,.09,14).rotateZ(-Math.PI/2).translate(-.165,0,0),K);for(let i=0;i<4;i++){const a=i/4*6.283+.785;m.box(s*.135,Math.sin(a)*.085,Math.cos(a)*.085,.12,.016,.016,'#e6e6e6')}}return m.build(40)})(),
+ /* what carries the hub: knuckle with its two ears, the brake's dust plate */
+ UKNUC=(()=>{const m=new Mesher(),K='#ffffff';const cx=(r0,r1,l,x,y,z,k,n=16)=>m.geo(new T.CylinderGeometry(r0,r1,l,n).rotateZ(Math.PI/2).translate(x,y,z),k);cx(.066,.078,.10,-.075,0,0,K);cx(.142,.142,.006,-.022,0,0,'#6d6f72',24);cx(.050,.050,.03,-.13,0,0,'#c9c9c9');for(const s of[1,-1]){m.box(-.085,s*.095,0,.055,.13,.075,K);m.geo(new T.SphereGeometry(.034,10,7).translate(-.09,s*.158,0),'#8d8f92')}m.box(-.085,.02,.105,.040,.055,.14,K);m.geo(new T.SphereGeometry(.022,8,6).translate(-.088,.02,.17),'#8d8f92');return m.build(40)})();
+const UN={bar:46,ball:30,coil:4,diff:2,knuc:4},UMAT=()=>once('underM',()=>fx(new T.MeshLambertMaterial({vertexColors:true}),'thing'));
+function underCar(){const g=new T.Group(),mk=(G,n)=>{const m=new T.InstancedMesh(G,UMAT(),n);m.frustumCulled=false;m.receiveShadow=true;m.instanceMatrix.setUsage(T.DynamicDrawUsage);for(let i=0;i<n;i++)m.setColorAt(i,tc.set('#ffffff'));m.count=0;g.add(m);return m};Object.assign(g,{bar:mk(UBAR,UN.bar),ball:mk(UBALL,UN.ball),coil:mk(UCOIL,UN.coil),diff:mk(UDIFF,UN.diff),knuc:mk(UKNUC,UN.knuc),key:''});return g}
+const uA=new T.Vector3(),uB=new T.Vector3(),uD=new T.Vector3(),uQ=new T.Quaternion(),uS=new T.Vector3(),UK={fr:'#2a2c2f',arm:'#3d4045',tube:'#3b3a37',cast:'#504e48',shaft:'#6b7177',rod:'#d7dbde',boot:'#141516',steer:'#5b6065',spring:'#2b2d30',shock:'#1f2124',spring2:'#a8361f',shock2:'#b9bdc1'};
+/* top: height of the seat a strut hangs from; wd: how far each wheel hangs below it; an: lean of each solid axle */
+function underPose(U,cf,s,tw,top,wd,st){const C=CHAS[cf.id],lift=liftOf(cf),key=cf.id+(cf.up.lift|0),paint=U.key!==key;U.key=key;let b=0,o=0,c=0,d=0,k=0;const up=lift>0,cs=up?UK.spring2:UK.spring,ch=up?UK.shock2:UK.shock;
+ const tint=(m,i,h)=>{if(paint)m.setColorAt(i,tc.set(h))},
+ bar=(ax,ay,az,bx,by,bz,r,h,r2=r)=>{if(b>=UN.bar)return;uA.set(ax,ay,az);uB.set(bx,by,bz);uD.subVectors(uB,uA);const l=uD.length()||1e-4;uQ.setFromUnitVectors(V3Y,uD.multiplyScalar(1/l));M4.compose(uA.add(uB).multiplyScalar(.5),uQ,uS.set(r,l,r2));U.bar.setMatrixAt(b,M4);tint(U.bar,b++,h)},
+ ball=(x,y,z,r,h,ry=r)=>{if(o>=UN.ball)return;M4.makeScale(r,ry,r);M4.setPosition(x,y,z);U.ball.setMatrixAt(o,M4);tint(U.ball,o++,h)},
+ /* damper: the wide half below, the bright rod above, with a coil around it or beside it */
+ strut=(ax,ay,az,bx,by,bz,r)=>{const l=Math.hypot(bx-ax,by-ay,bz-az),L0=Math.min(l*.93,.30),q=L0/l;bar(ax,ay,az,lerp(ax,bx,q),lerp(ay,by,q),lerp(az,bz,q),r,ch);bar(lerp(ax,bx,q*.96),lerp(ay,by,q*.96),lerp(az,bz,q*.96),bx,by,bz,r*.40,UK.rod);ball(ax,ay,az,r*.92,UK.boot)},
+ coil=(ax,ay,az,bx,by,bz,w=1)=>{if(c>=UN.coil)return;uA.set(ax,ay,az);uD.set(bx-ax,by-ay,bz-az);const l=uD.length();uQ.setFromUnitVectors(V3Y,uD.multiplyScalar(1/l));M4.compose(uA,uQ,uS.set(w,l/.32,w));U.coil.setMatrixAt(c,M4);tint(U.coil,c++,cs)},
+ diff=(x,y,z,an,back,sc,h)=>{uQ.setFromEuler(EU.set(0,back?0:Math.PI,back?an:-an));M4.compose(uA.set(x,y,z),uQ,uS.set(sc,sc,sc));U.diff.setMatrixAt(d,M4);tint(U.diff,d++,h)},
+ knuc=(x,y,z,yaw,an,h)=>{const r=x>0;uQ.setFromEuler(EU.set(0,yaw+(r?0:Math.PI),r?an:-an,'ZYX'));EU.order='XYZ';M4.compose(uA.set(x,y,z),uQ,uS.set(1,1,1));U.knuc.setMatrixAt(k,M4);tint(U.knuc,k++,h)};
+ const fx=.46*s.hw,fy=s.si+.13,sw=Math.min(1,tw/.80),zm=(s.zf+s.zr)/2;
+ for(let a=0;a<2;a++){const z=a?s.zr:s.zf,e=a?-1:1,/* e: toward the middle of the car */solid=(a?C.R:C.F)==='s',yR=top-wd[a*2],yL=top-wd[a*2+1],yw=a?0:st;
+  if(solid){const y=(yR+yL)/2,an=Math.atan2(yR-yL,tw*2),ca=Math.cos(an),sa=Math.sin(an),X=(x,q)=>x*ca-q*sa,Y=(x,q)=>y+x*sa+q*ca,dx=a?.02:-.20*sw;
+   bar(X(-tw+.10,0),Y(-tw+.10,0),z,X(tw-.10,0),Y(tw-.10,0),z,.047,UK.tube);diff(X(dx,0),Y(dx,0),z,an,a,a?1:.92,UK.cast);for(const q of[1,-1])knuc(q*(tw-.02)*ca,Y(q*tw,0),z,yw,an,UK.cast);
+   for(const q of[1,-1]){/* two long arms below, two short ones above */const lx=q*fx*1.02,ux=q*fx*.60;bar(X(lx,-.075),Y(lx,-.075),z+e*.04,q*fx*.98,fy-.10,z+e*.86,.023,UK.arm);ball(X(lx,-.075),Y(lx,-.075),z+e*.04,.034,UK.boot);ball(q*fx*.98,fy-.10,z+e*.86,.036,UK.boot);bar(X(ux,.115),Y(ux,.115),z+e*.02,q*fx*.96,fy+.03,z+e*.56,.018,UK.arm);
+    /* spring between axle and frame, damper behind it */const cx=q*fx*1.04;bar(X(cx,.02),Y(cx,.02),z,X(cx,.075),Y(cx,.075),z,.074,UK.cast);coil(X(cx,.075),Y(cx,.075),z,q*fx*1.02,Math.max(fy+.17,Y(cx,.075)+.12),z);const qx=q*(fx+.135);strut(X(qx,-.035),Y(qx,-.035),z-e*.125,q*(fx+.055),fy+.33,z-e*.06,.030);
+    /* link of the anti-roll bar */bar(q*fx*1.12,fy-.05,z-e*.33,X(q*fx*1.18,.03),Y(q*fx*1.18,.03),z-e*.11,.010,UK.steer)}
+   bar(-fx*1.12,fy-.05,z-e*.33,fx*1.12,fy-.05,z-e*.33,.014,UK.arm);/* rod that keeps the axle in the middle */bar(X(fx*1.10,.085),Y(fx*1.10,.085),z-e*.17,-fx*.98,fy+.06,z-e*.17,.017,UK.arm);ball(X(fx*1.10,.085),Y(fx*1.10,.085),z-e*.17,.028,UK.boot);
+   if(!a){const w=Math.sin(st)*.13;bar(-tw+.17+w,Y(-tw+.17,.02),z+.16,tw-.17+w,Y(tw-.17,.02),z+.16,.017,UK.steer);bar(-fx,fy-.03,z-.36,tw-.22+w,Y(tw-.2,.075),z-.13,.014,UK.steer)}
+   bar(X(dx,.012),Y(dx,.012),z+e*.25,dx*.5+.05,s.si+.13,zm-e*.32,.034,UK.shaft);ball(X(dx,.012),Y(dx,.012),z+e*.27,.046,UK.cast);ball(dx*.5+.05,s.si+.13,zm-e*.32,.050,UK.cast)}
+  else{/* two arms to each wheel. The differential hangs from the frame, half shafts with rubber boots run out to the hubs */const yd=s.wr+.01-lift*.45,ps=top-.36-lift;diff(.05,yd,z,0,0,.80,UK.cast);
+   for(const q of[1,-1]){const y=q>0?yR:yL,an=q*clamp((y-ps)*.26,-.09,.09),ox=q*(tw-.115),oy=y-.155,ix=q*fx*.72,iy=yd-.105,ux=q*(tw-.125)-q*Math.abs(an)*.0,uy=y+.158,jx=q*fx*1.06,jy=yd+.225;
+    bar(q*.17,yd,z,q*(tw-.13),y,z,.0165,UK.shaft);ball(q*.215,lerp(yd,y,.06),z,.050,UK.boot);ball(q*(tw-.175),lerp(yd,y,.93),z,.047,UK.boot);
+    bar(ix,iy,z-.20,ox,oy,z-.015,.022,UK.arm,.030);bar(ix,iy,z+.27,ox,oy,z+.015,.022,UK.arm,.030);bar(lerp(ix,ox,.44),lerp(iy,oy,.44),z-.118,lerp(ix,ox,.44),lerp(iy,oy,.44),z+.155,.015,UK.arm,.05);ball(ix,iy,z-.20,.034,UK.boot);ball(ix,iy,z+.27,.034,UK.boot);
+    bar(jx,jy,z-.13,ux,uy,z,.013,UK.arm);bar(jx,jy,z+.19,ux,uy,z,.013,UK.arm);
+    const t=.60,bx=lerp(ix,ox,t),by=lerp(iy,oy,t)+.030,tx9=q*fx*1.05,ty=Math.max(fy+.42,by+.36);strut(bx,by,z+.012,tx9,ty,z,.027);coil(lerp(bx,tx9,.30),lerp(by,ty,.30),z+.008,lerp(bx,tx9,.97),lerp(by,ty,.97),z,.94);
+    knuc(q*(tw-.02),y,z,yw,an,UK.cast);bar(q*.30+Math.sin(st)*.10,yd-.015,z+.205,q*(tw-.17)+Math.sin(st)*.12,y+.012,z+.175,.011,UK.steer);ball(q*.33+Math.sin(st)*.10,yd-.015,z+.205,.026,UK.boot);
+    bar(q*fx*1.10,yd-.02,z-.36,bx+q*.06,by-.03,z-.07,.010,UK.steer)}
+   bar(-.30,yd-.015,z+.205,.30,yd-.015,z+.205,.027,UK.cast);bar(-fx*1.10,yd-.02,z-.36,fx*1.10,yd-.02,z-.36,.015,UK.arm);bar(-fx,yd-.13,z+.03,fx,yd-.13,z+.03,.030,UK.fr,.06);bar(.05,yd+.01,z+.22,.10,s.si+.13,zm-.30,.026,UK.shaft);ball(.05,yd+.01,z+.24,.040,UK.cast)}}
+ /* gearbox that shares the work between front and rear */bar(.05,s.si+.14,zm-.34,.05,s.si+.14,zm+.34,.085,UK.cast,.075);
+ for(const[m,n]of[[U.bar,b],[U.ball,o],[U.coil,c],[U.diff,d],[U.knuc,k]]){m.count=n;m.instanceMatrix.needsUpdate=true;if(paint)m.instanceColor.needsUpdate=true}}
